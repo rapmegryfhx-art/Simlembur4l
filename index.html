@@ -390,7 +390,7 @@
 
         <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
           <!-- Nomor Nota Dinas + Ambil Nomor Surat -->
-          <div class="md:col-span-5">
+          <div class="md:col-span-4">
             <div class="flex items-center justify-between mb-1">
               <label for="formNomor" class="font-semibold text-navy-900">Nomor Nota Dinas</label>
               <a href="https://backoffice.bps.go.id" target="_blank" rel="noopener noreferrer" onclick="generateNextNomorSurat(event)" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
@@ -401,28 +401,40 @@
             <input type="text" id="formNomor" oninput="updateActivityField('nomor', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Contoh: 148/16110/SS.300/2026">
           </div>
 
-          <!-- Tanggal Mulai -->
-          <div class="md:col-span-3">
-            <label for="formTanggalMulai" class="block font-semibold text-navy-900 mb-1">Tanggal Mulai</label>
-            <input type="date" id="formTanggalMulai" onchange="handleDateOrDaysChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <!-- Tanggal Nota Dinas (Sebelum Tanggal Mulai) -->
+          <div class="md:col-span-2">
+            <label for="formTanggalNotaDinas" class="block font-semibold text-navy-900 mb-1" title="Harus sebelum Tanggal Mulai Lembur">Tgl Nota Dinas</label>
+            <input type="date" id="formTanggalNotaDinas" onchange="handleTanggalNotaDinasChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+
+          <!-- Tanggal Mulai Lembur -->
+          <div class="md:col-span-2">
+            <label for="formTanggalMulai" class="block font-semibold text-navy-900 mb-1">Tgl Mulai</label>
+            <input type="date" id="formTanggalMulai" onchange="handleDateOrDaysChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+
+          <!-- Tanggal Selesai Lembur -->
+          <div class="md:col-span-2">
+            <label for="formTanggalSelesai" class="block font-semibold text-navy-900 mb-1">Tgl Selesai</label>
+            <input type="date" id="formTanggalSelesai" onchange="handleTanggalSelesaiChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500">
+          </div>
+
+          <!-- Tanggal Laporan Akhir (H+1 Selesai) -->
+          <div class="md:col-span-2">
+            <label for="formTanggalLaporan" class="block font-semibold text-navy-900 mb-1" title="Otomatis 1 hari setelah Tanggal Selesai">Tgl Laporan (H+1)</label>
+            <input type="date" id="formTanggalLaporan" onchange="handleTanggalLaporanChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500">
           </div>
 
           <!-- Jumlah Hari Default + Terapkan -->
-          <div class="md:col-span-4">
+          <div class="md:col-span-3">
             <label for="formDefaultDays" class="block font-semibold text-navy-900 mb-1">Jumlah Hari Default &amp; Sinkron</label>
             <div class="flex items-center gap-2">
-              <input type="number" min="1" max="31" id="formDefaultDays" onchange="handleDateOrDaysChange()" class="w-20 rounded-xl border border-slate-300 px-3 py-2 font-bold text-center text-navy-900 focus:ring-2 focus:ring-blue-500">
+              <input type="number" min="1" max="31" id="formDefaultDays" onchange="handleDateOrDaysChange()" class="w-16 rounded-xl border border-slate-300 px-2 py-2 font-bold text-center text-navy-900 focus:ring-2 focus:ring-blue-500">
               <button type="button" onclick="applyDefaultDaysToAll()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm transition cursor-pointer">
                 <i class="fa-solid fa-check-double"></i>
                 <span>Terapkan</span>
               </button>
             </div>
-          </div>
-
-          <!-- Tanggal Selesai -->
-          <div class="md:col-span-3">
-            <label for="formTanggalSelesai" class="block font-semibold text-navy-900 mb-1">Tanggal Selesai</label>
-            <input type="date" id="formTanggalSelesai" onchange="updateActivityField('tanggalSelesai', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500">
           </div>
 
           <!-- Lampiran -->
@@ -5091,8 +5103,8 @@
       '      sTar.appendRow(["PNS Gol. II & PPPK V/VII", t.gol2Jam || 48000, t.gol2Makan || 35000, t.pphGol2 ?? 0]);',
       '      // 4. Daftar_Kegiatan',
       '      let sAct = ss.getSheetByName("Daftar_Kegiatan") || ss.insertSheet("Daftar_Kegiatan");',
-      '      sAct.clear(); sAct.appendRow(["No", "Nomor Nota Dinas", "Tanggal Mulai", "Tanggal Selesai", "Uraian Kegiatan", "Jumlah Peserta", "Pejabat Penandatangan", "Link Google Docs Nota", "Link Google Docs Laporan"]);',
-      '      (payload.activities || []).forEach((act, i) => sAct.appendRow([i+1, act.nomor, act.tanggalMulai, act.tanggalSelesai, act.perihal, act.pesertaCount, act.signerName, act.notaDocUrl || "", act.laporanDocUrl || ""]));',
+      '      sAct.clear(); sAct.appendRow(["No", "Nomor Nota Dinas", "Tanggal Nota Dinas", "Tanggal Mulai", "Tanggal Selesai", "Tanggal Laporan", "Uraian Kegiatan", "Jumlah Peserta", "Pejabat Penandatangan", "Link Google Docs Nota", "Link Google Docs Laporan"]);',
+      '      (payload.activities || []).forEach((act, i) => sAct.appendRow([i+1, act.nomor, act.tanggalNotaDinas || "", act.tanggalMulai, act.tanggalSelesai, act.tanggalLaporan || "", act.perihal, act.pesertaCount, act.signerName, act.notaDocUrl || "", act.laporanDocUrl || ""]));',
       '      // 5. Rincian_Biaya_Lembur',
       '      let sCost = ss.getSheetByName("Rincian_Biaya_Lembur") || ss.insertSheet("Rincian_Biaya_Lembur");',
       '      sCost.clear(); sCost.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Golongan", "Tanggal", "Hari", "Jam", "Uang Lembur", "Uang Makan", "Bruto", "Tarif PPh (%)", "Potongan PPh 21", "Jumlah Bersih"]);',
@@ -5153,8 +5165,10 @@
           {
             id: 'act-1',
             nomor: '148/16110/SS.300/2026',
+            tanggalNotaDinas: '2026-11-27',
             tanggalMulai: '2026-11-28',
             tanggalSelesai: '2026-11-29',
+            tanggalLaporan: '2026-11-30',
             defaultDays: 2,
             lampiran: '1 (satu) berkas',
             kategoriHari: 'libur',
@@ -5278,6 +5292,19 @@
       return s;
     }
 
+    function addDaysIso(isoStr, deltaDays) {
+      if (!isoStr) return '';
+      const parts = String(isoStr).split('-');
+      if (parts.length !== 3) return isoStr;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (isNaN(dt.getTime())) return isoStr;
+      dt.setDate(dt.getDate() + Number(deltaDays || 0));
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
     function normalizeState(parsed) {
       parsed.tariffs = normalizeTariffs(parsed.tariffs);
       const integ = parsed.integration || {};
@@ -5288,14 +5315,28 @@
         webAppUrl: rawUrl === PLACEHOLDER_WEBAPP_URL ? '' : rawUrl,
         lastSync: rawUrl && rawUrl !== PLACEHOLDER_WEBAPP_URL ? (integ.lastSync || '') : ''
       };
-      parsed.activities = (parsed.activities || []).map(act => ({
-        ...act,
-        jamMulai: normalizeTime24(act.jamMulai, '08:00'),
-        jamSelesai: normalizeTime24(act.jamSelesai, '16:00'),
-        customLaporanHtml: act.customLaporanHtml || null,
-        notaDocUrl: act.notaDocUrl || '',
-        laporanDocUrl: act.laporanDocUrl || ''
-      }));
+      parsed.activities = (parsed.activities || []).map(act => {
+        const tMulai = act.tanggalMulai || '2026-11-28';
+        const tSelesai = act.tanggalSelesai || tMulai;
+        const tNota = (act.tanggalNotaDinas && act.tanggalNotaDinas < tMulai)
+          ? act.tanggalNotaDinas
+          : addDaysIso(tMulai, -1);
+        const tLaporan = (act.tanggalLaporan && act.tanggalLaporan >= tSelesai)
+          ? act.tanggalLaporan
+          : addDaysIso(tSelesai, 1);
+        return {
+          ...act,
+          tanggalMulai: tMulai,
+          tanggalSelesai: tSelesai,
+          tanggalNotaDinas: tNota,
+          tanggalLaporan: tLaporan,
+          jamMulai: normalizeTime24(act.jamMulai, '08:00'),
+          jamSelesai: normalizeTime24(act.jamSelesai, '16:00'),
+          customLaporanHtml: act.customLaporanHtml || null,
+          notaDocUrl: act.notaDocUrl || '',
+          laporanDocUrl: act.laporanDocUrl || ''
+        };
+      });
       return parsed;
     }
 
@@ -5577,8 +5618,10 @@
       const newAct = {
         id: newId,
         nomor: `${nextNum}/16110/TU.010/2026`,
+        tanggalNotaDinas: addDaysIso(today, -1),
         tanggalMulai: today,
         tanggalSelesai: today,
+        tanggalLaporan: addDaysIso(today, 1),
         defaultDays: 1,
         lampiran: '1 (satu) berkas',
         kategoriHari: 'libur',
@@ -5674,6 +5717,9 @@
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   <i class="fa-regular fa-calendar mr-1"></i>${formatDateRangeShort(act.tanggalMulai, act.tanggalSelesai)} (${act.jamMulai}–${act.jamSelesai})
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">
+                  Nota: ${formatDateShort(act.tanggalNotaDinas)} • Laporan: ${formatDateShort(act.tanggalLaporan)}
                 </div>
               </td>
               <td class="py-3.5 px-4 align-top max-w-xs">
@@ -5781,9 +5827,22 @@
 
       document.getElementById('pengajuanActiveBadge').textContent = `Kegiatan: ${act.nomor}`;
       document.getElementById('formNomor').value = act.nomor || '';
-      document.getElementById('formTanggalMulai').value = act.tanggalMulai || '';
+      const tMulai = act.tanggalMulai || '';
+      const tSelesai = act.tanggalSelesai || tMulai;
+      const tNota = (act.tanggalNotaDinas && (!tMulai || act.tanggalNotaDinas < tMulai))
+        ? act.tanggalNotaDinas
+        : addDaysIso(tMulai, -1);
+      const tLaporan = act.tanggalLaporan || addDaysIso(tSelesai, 1);
+      act.tanggalNotaDinas = tNota;
+      act.tanggalLaporan = tLaporan;
+
+      const notaDateEl = document.getElementById('formTanggalNotaDinas');
+      notaDateEl.value = tNota;
+      if (tMulai) notaDateEl.max = addDaysIso(tMulai, -1);
+      document.getElementById('formTanggalMulai').value = tMulai;
       document.getElementById('formDefaultDays').value = act.defaultDays || 1;
-      document.getElementById('formTanggalSelesai').value = act.tanggalSelesai || '';
+      document.getElementById('formTanggalSelesai').value = tSelesai;
+      document.getElementById('formTanggalLaporan').value = tLaporan;
       document.getElementById('formLampiran').value = act.lampiran || '';
       document.getElementById('formKategoriHari').value = act.kategoriHari || 'libur';
       document.getElementById('formJamMulai').value = normalizeTime24(act.jamMulai, '08:00');
@@ -5829,15 +5888,73 @@
       act.defaultDays = daysVal;
 
       if (startVal) {
-        const dt = new Date(startVal + 'T00:00:00');
-        dt.setDate(dt.getDate() + (daysVal - 1));
-        const yyyy = dt.getFullYear();
-        const mm = String(dt.getMonth() + 1).padStart(2, '0');
-        const dd = String(dt.getDate()).padStart(2, '0');
-        act.tanggalSelesai = `${yyyy}-${mm}-${dd}`;
+        act.tanggalSelesai = addDaysIso(startVal, daysVal - 1);
         document.getElementById('formTanggalSelesai').value = act.tanggalSelesai;
+
+        act.tanggalLaporan = addDaysIso(act.tanggalSelesai, 1);
+        document.getElementById('formTanggalLaporan').value = act.tanggalLaporan;
+
+        const maxNota = addDaysIso(startVal, -1);
+        const notaEl = document.getElementById('formTanggalNotaDinas');
+        if (notaEl) notaEl.max = maxNota;
+        if (!act.tanggalNotaDinas || act.tanggalNotaDinas >= startVal) {
+          act.tanggalNotaDinas = maxNota;
+          if (notaEl) notaEl.value = maxNota;
+        }
       }
       act.customNotaHtml = null;
+      act.customLaporanHtml = null;
+      saveState();
+    }
+
+    function handleTanggalSelesaiChange() {
+      const act = getActiveActivity();
+      if (!act) return;
+      let endVal = document.getElementById('formTanggalSelesai').value;
+      if (act.tanggalMulai && endVal && endVal < act.tanggalMulai) {
+        endVal = act.tanggalMulai;
+        document.getElementById('formTanggalSelesai').value = endVal;
+        showToast('Tanggal Selesai tidak boleh sebelum Tanggal Mulai Lembur.', 'warning');
+      }
+      act.tanggalSelesai = endVal;
+      if (endVal) {
+        act.tanggalLaporan = addDaysIso(endVal, 1);
+        document.getElementById('formTanggalLaporan').value = act.tanggalLaporan;
+      }
+      act.customNotaHtml = null;
+      act.customLaporanHtml = null;
+      saveState();
+    }
+
+    function handleTanggalNotaDinasChange() {
+      const act = getActiveActivity();
+      if (!act) return;
+      const el = document.getElementById('formTanggalNotaDinas');
+      let val = el.value;
+      if (act.tanggalMulai && val && val >= act.tanggalMulai) {
+        val = addDaysIso(act.tanggalMulai, -1);
+        el.value = val;
+        showToast('Tanggal Nota Dinas harus sebelum Tanggal Mulai Lembur! Disesuaikan ke H-1.', 'warning');
+      }
+      act.tanggalNotaDinas = val;
+      act.customNotaHtml = null;
+      act.customLaporanHtml = null;
+      saveState();
+    }
+
+    function handleTanggalLaporanChange() {
+      const act = getActiveActivity();
+      if (!act) return;
+      const el = document.getElementById('formTanggalLaporan');
+      let val = el.value;
+      const baseEnd = act.tanggalSelesai || act.tanggalMulai;
+      if (baseEnd && val && val < baseEnd) {
+        val = addDaysIso(baseEnd, 1);
+        el.value = val;
+        showToast('Tanggal Laporan Akhir minimal setelah Tanggal Selesai (default H+1).', 'warning');
+      }
+      act.tanggalLaporan = val;
+      act.customLaporanHtml = null;
       saveState();
     }
 
@@ -6234,7 +6351,7 @@
     function generateNotaDinasHtml(act) {
       const fin = computeActivityFinancials(act);
       const signer = getEmployeeById(act.signerId) || appState.employees[0];
-      const tanggalSurat = formatDateIndo(act.tanggalMulai);
+      const tanggalSurat = formatDateIndo(act.tanggalNotaDinas || addDaysIso(act.tanggalMulai, -1));
       const periodeStr = formatFullPeriodIndo(act.tanggalMulai, act.tanggalSelesai);
 
       const lampiranRows = fin.rows
@@ -7580,7 +7697,8 @@
       const fin = computeActivityFinancials(act);
       const signer = getEmployeeById(act.signerId) || appState.employees[0];
       const pembuat = getEmployeeById(appState.agency.pembuatDaftarId) || appState.employees[21];
-      const tanggalLaporan = formatDateIndo(act.tanggalSelesai || act.tanggalMulai);
+      const tanggalSuratNota = formatDateIndo(act.tanggalNotaDinas || addDaysIso(act.tanggalMulai, -1));
+      const tanggalLaporan = formatDateIndo(act.tanggalLaporan || addDaysIso(act.tanggalSelesai || act.tanggalMulai, 1));
 
       const costRowsHtml = fin.rows
         .map((r, i) => `
@@ -7647,7 +7765,7 @@
           <tr>
             <td style="padding:2px 0; vertical-align:top;">2. Dasar Pelaksanaan</td>
             <td style="padding:2px 0; vertical-align:top;">:</td>
-            <td style="padding:2px 0;">Nota Dinas Kepala BPS Kab. Empat Lawang Nomor ${act.nomor}</td>
+            <td style="padding:2px 0;">Nota Dinas Kepala BPS Kab. Empat Lawang Nomor ${act.nomor} tanggal ${tanggalSuratNota}</td>
           </tr>
           <tr>
             <td style="padding:2px 0; vertical-align:top;">3. Waktu Pelaksanaan</td>
@@ -8081,8 +8199,10 @@
         activitiesSummary.push({
           nomor: act.nomor,
           perihal: act.perihal,
+          tanggalNotaDinas: act.tanggalNotaDinas || '',
           tanggalMulai: act.tanggalMulai,
           tanggalSelesai: act.tanggalSelesai,
+          tanggalLaporan: act.tanggalLaporan || '',
           pesertaCount: fin.totalParticipants,
           signerName: signer ? signer.nama : '',
           notaDocUrl: act.notaDocUrl || '',
@@ -8254,6 +8374,9 @@
       closeConfirmModal,
       updateActivityField,
       handleDateOrDaysChange,
+      handleTanggalSelesaiChange,
+      handleTanggalNotaDinasChange,
+      handleTanggalLaporanChange,
       applyDefaultDaysToAll,
       handleTimeChange,
       generateNextNomorSurat,
