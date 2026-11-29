@@ -1699,7 +1699,7 @@
             </a>
             <button type="button" onclick="downloadNotaAsDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
               <i class="fa-solid fa-file-word"></i>
-              <span>Unduh Word 2010 (.DOC)</span>
+              <span>Unduh Word (.DOCX)</span>
             </button>
             <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
               <i class="fa-solid fa-print"></i>
@@ -3290,7 +3290,7 @@
             </a>
             <button type="button" onclick="downloadLaporanAsDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
               <i class="fa-solid fa-file-word"></i>
-              <span>Unduh Word 2010 (.DOC)</span>
+              <span>Unduh Word (.DOCX)</span>
             </button>
             <button type="button" onclick="exportRekapBiayaExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-file-excel"></i>
@@ -4742,7 +4742,7 @@
             <div id="integrationStatusBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div class="text-[11px] leading-relaxed">
                 <strong>Cara Menghubungkan Spreadsheet &amp; Folder Google Docs (1x Setup):</strong>
-                Buka Spreadsheet SIM Lembur &rarr; menu <strong>Extensions &gt; Apps Script</strong> &rarr; tempel isi <code>Code.gs</code> di bawah &rarr; <strong>Deploy &gt; New deployment (Web app, Execute as: Me, Who has access: Anyone)</strong> &rarr; tempel URL <code>/exec</code> di bawah.
+                Buka Spreadsheet SIM Lembur &rarr; <strong>Extensions &gt; Apps Script</strong> &rarr; tempel isi <code>Code.gs</code> &rarr; <strong>Save</strong> &rarr; pilih fungsi <code>setupIzinGoogle</code> lalu klik <strong>Run</strong> (setujui izin Google Drive) &rarr; <strong>Deploy &gt; New deployment (Web app, Execute as: Me, Anyone)</strong> &rarr; tempel URL <code>/exec</code> di bawah.
               </div>
               <button type="button" onclick="testGoogleWebAppConnection()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shrink-0 cursor-pointer">
                 Uji Koneksi
@@ -4875,7 +4875,8 @@
           <div class="font-bold text-navy-900">Aktifkan Sinkronisasi Otomatis (2-Arah Spreadsheet &amp; Google Docs):</div>
           <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-600">
             <li>Klik <strong>Salin Code.gs</strong> lalu buka <a id="modalOpenSheetLink" href="https://docs.google.com/spreadsheets/d/1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-semibold">Spreadsheet SIM Lembur</a> &rarr; menu <strong>Extensions &gt; Apps Script</strong>.</li>
-            <li>Tempel skrip ke <code>Code.gs</code>, klik <strong>Deploy &gt; New deployment</strong> &rarr; Type: <strong>Web app</strong> &rarr; Execute as: <strong>Me</strong> &rarr; Who has access: <strong>Anyone</strong>.</li>
+            <li>Tempel ke <code>Code.gs</code>, klik <strong>Save</strong>, pilih fungsi <code>setupIzinGoogle</code> &rarr; klik <strong>Run</strong> lalu setujui izin Google Drive (<em>Review permissions &gt; Allow</em>).</li>
+            <li>Klik <strong>Deploy &gt; New deployment</strong> (atau <em>Manage deployments &gt; Edit &gt; New version</em>) &rarr; Type: <strong>Web app</strong> &rarr; Execute as: <strong>Me</strong> &rarr; Who has access: <strong>Anyone</strong>.</li>
             <li>Salin URL Web App (<code>https://script.google.com/macros/s/.../exec</code>) dan tempel di bawah ini:</li>
           </ol>
           <div class="flex flex-wrap gap-2 pt-1">
@@ -4959,6 +4960,18 @@
       "const FOLDER_ID = '1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse';",
       "const SHEET_ID = '1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8';",
       '',
+      '// Jalankan fungsi ini 1x di Editor Apps Script (pilih setupIzinGoogle -> Run) agar izin tulis Drive aktif!',
+      'function setupIzinGoogle() {',
+      '  const ss = SpreadsheetApp.openById(SHEET_ID);',
+      '  const folder = DriveApp.getFolderById(FOLDER_ID);',
+      '  // Memicu scope tulis penuh Google Drive (https://www.googleapis.com/auth/drive)',
+      '  if (false) {',
+      '    const tmp = DriveApp.createFile("_scope_check.txt", "ok");',
+      '    tmp.setTrashed(true);',
+      '  }',
+      '  Logger.log("OK! Sheet: " + ss.getName() + " | Folder: " + folder.getName());',
+      '}',
+      '',
       'function jsonOut(obj) {',
       '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
       '}',
@@ -5009,28 +5022,37 @@
       '}',
       '',
       'function createOrUpdateGoogleDoc_(folderId, title, htmlContent, existingDocId) {',
+      '  // Pastikan scope tulis Drive terdaftar pada Apps Script',
+      '  const targetFolder = DriveApp.getFolderById(folderId);',
+      '  if (false) { DriveApp.createFile("_tmp", ""); }',
       '  const boundary = "simlembur_" + Utilities.getUuid().replace(/-/g, "");',
-      '  const metadata = existingDocId',
-      '    ? { name: title, mimeType: "application/vnd.google-apps.document" }',
-      '    : { name: title, mimeType: "application/vnd.google-apps.document", parents: [folderId] };',
-      '  const body =',
-      '    "--" + boundary + "\\r\\n" +',
-      '    "Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n" +',
-      '    JSON.stringify(metadata) + "\\r\\n" +',
-      '    "--" + boundary + "\\r\\n" +',
-      '    "Content-Type: text/html; charset=UTF-8\\r\\n\\r\\n" +',
-      '    htmlContent + "\\r\\n" +',
-      '    "--" + boundary + "--";',
-      '  const url = existingDocId',
-      '    ? "https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(existingDocId) + "?uploadType=multipart&supportsAllDrives=true"',
-      '    : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true";',
-      '  const resp = UrlFetchApp.fetch(url, {',
-      '    method: existingDocId ? "patch" : "post",',
-      '    contentType: "multipart/related; boundary=" + boundary,',
-      '    payload: Utilities.newBlob(body, "multipart/related; boundary=" + boundary).getBytes(),',
-      '    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },',
-      '    muteHttpExceptions: true',
-      '  });',
+      '  const sendUpload = function (docIdToPatch) {',
+      '    const metadata = docIdToPatch',
+      '      ? { name: title, mimeType: "application/vnd.google-apps.document" }',
+      '      : { name: title, mimeType: "application/vnd.google-apps.document", parents: [folderId] };',
+      '    const body =',
+      '      "--" + boundary + "\\r\\n" +',
+      '      "Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n" +',
+      '      JSON.stringify(metadata) + "\\r\\n" +',
+      '      "--" + boundary + "\\r\\n" +',
+      '      "Content-Type: text/html; charset=UTF-8\\r\\n\\r\\n" +',
+      '      htmlContent + "\\r\\n" +',
+      '      "--" + boundary + "--";',
+      '    const url = docIdToPatch',
+      '      ? "https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(docIdToPatch) + "?uploadType=multipart&supportsAllDrives=true"',
+      '      : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true";',
+      '    return UrlFetchApp.fetch(url, {',
+      '      method: docIdToPatch ? "patch" : "post",',
+      '      contentType: "multipart/related; boundary=" + boundary,',
+      '      payload: Utilities.newBlob(body, "multipart/related; boundary=" + boundary).getBytes(),',
+      '      headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },',
+      '      muteHttpExceptions: true',
+      '    });',
+      '  };',
+      '  let resp = sendUpload(existingDocId || "");',
+      '  if (existingDocId && resp.getResponseCode() === 404) {',
+      '    resp = sendUpload("");',
+      '  }',
       '  const data = JSON.parse(resp.getContentText());',
       '  if (!data || !data.id) throw new Error(resp.getContentText());',
       '  return data.id;',
@@ -6411,7 +6433,7 @@
       const fnEl = document.getElementById(cfg.filenameId);
 
       if (fnEl && act) {
-        fnEl.textContent = `${cfg.filePrefix}_${act.nomor.replace(/[\/\\:*?"<>|]/g, '_')}.doc`;
+        fnEl.textContent = `${cfg.filePrefix}_${act.nomor.replace(/[\/\\:*?"<>|]/g, '_')}.docx`;
       }
       if (urlInput && act) {
         urlInput.value = act[cfg.urlField] || '';
@@ -6615,21 +6637,508 @@
       `;
     }
 
+    // ==================== PURE-JS GENUINE .DOCX (OOXML) GENERATOR ====================
+    function xmlEsc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    const ZIP_CRC_TABLE = (function () {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32Bytes(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = ZIP_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(entries, mimeType) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(entry => {
+        const nameBytes = enc.encode(entry.name);
+        const dataBytes = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data));
+        const crc = crc32Bytes(dataBytes);
+        const size = dataBytes.length;
+
+        const localHdr = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHdr.buffer);
+        lv.setUint32(0, 0x04034B50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHdr.set(nameBytes, 30);
+
+        const centralHdr = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHdr.buffer);
+        cv.setUint32(0, 0x02014B50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHdr.set(nameBytes, 46);
+
+        localParts.push(localHdr, dataBytes);
+        centralParts.push(centralHdr);
+        offset += localHdr.length + size;
+      });
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const idx = dataUrl.indexOf(',');
+      if (idx < 0) return null;
+      const meta = dataUrl.slice(0, idx);
+      const b64 = dataUrl.slice(idx + 1);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ext = meta.includes('image/jpeg') ? 'jpg' : 'png';
+      return { bytes, ext };
+    }
+
+    function imageElementToBytesPromise(imgEl) {
+      return new Promise(resolve => {
+        const src = imgEl.getAttribute('src') || '';
+        if (src.startsWith('data:image/png;base64,') || src.startsWith('data:image/jpeg;base64,')) {
+          const parsed = dataUrlToUint8Array(src);
+          const w = imgEl.naturalWidth || parseInt(imgEl.getAttribute('width'), 10) || 200;
+          const h = imgEl.naturalHeight || parseInt(imgEl.getAttribute('height'), 10) || 150;
+          resolve(parsed ? { ...parsed, w, h } : null);
+          return;
+        }
+        try {
+          const probe = new Image();
+          probe.crossOrigin = 'anonymous';
+          probe.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = probe.naturalWidth || 400;
+              canvas.height = probe.naturalHeight || 260;
+              canvas.getContext('2d').drawImage(probe, 0, 0);
+              const parsed = dataUrlToUint8Array(canvas.toDataURL('image/png'));
+              resolve(parsed ? { ...parsed, w: canvas.width, h: canvas.height } : null);
+            } catch (e) {
+              resolve(null);
+            }
+          };
+          probe.onerror = () => resolve(null);
+          probe.src = src;
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function htmlPaperToDocxBlob(act, docType = 'nota') {
+      const cfg = DOC_CONFIG[docType];
+      const paper = document.getElementById(cfg.paperId);
+      if (paper && paper.getAttribute('contenteditable') === 'true') {
+        act[cfg.customField] = paper.innerHTML;
+        saveState();
+      }
+      const clone = paper.cloneNode(true);
+      const mediaFiles = [];
+      const imageMap = new Map();
+      let imgSeq = 0;
+
+      const imgs = Array.from(clone.querySelectorAll('img'));
+      for (const img of imgs) {
+        const info = await imageElementToBytesPromise(img);
+        if (info && info.bytes) {
+          imgSeq += 1;
+          const rId = `rId${imgSeq + 1}`;
+          const fileName = `image${imgSeq}.${info.ext}`;
+          mediaFiles.push({ name: `word/media/${fileName}`, target: `media/${fileName}`, rId, bytes: info.bytes, ext: info.ext });
+          const dispW = parseFloat(img.style.width) || parseFloat(img.getAttribute('width')) || (img.classList.contains('bps-kop-logo-img') ? 68 : 260);
+          const ratio = info.w > 0 ? (info.h / info.w) : 0.75;
+          const dispH = parseFloat(img.style.height) || Math.round(dispW * ratio);
+          const cx = Math.round(Math.min(dispW, 480) * 9525);
+          const cy = Math.round(Math.min(dispH, 340) * 9525);
+          imageMap.set(img, { rId, id: imgSeq, cx, cy, alt: img.getAttribute('alt') || `Gambar ${imgSeq}` });
+        }
+      }
+
+      const defaultPt = docType === 'laporan' ? 10.5 : 12;
+      const parsePt = (val, fallback) => {
+        if (!val) return fallback;
+        const m = String(val).match(/([\d.]+)\s*(pt|px)/i);
+        if (!m) return fallback;
+        const num = parseFloat(m[1]);
+        return m[2].toLowerCase() === 'px' ? num * 0.75 : num;
+      };
+      const parseHexColor = (val) => {
+        if (!val) return '';
+        const hex = String(val).match(/#([0-9a-f]{6})/i);
+        if (hex) return hex[1].toUpperCase();
+        const rgb = String(val).match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (rgb) return [rgb[1], rgb[2], rgb[3]].map(v => Number(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+        return '';
+      };
+
+      const buildRun = (text, fmt) => {
+        if (!text) return '';
+        const sz = Math.round((fmt.pt || defaultPt) * 2);
+        const rPr = [
+          `<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>`,
+          fmt.bold ? '<w:b/><w:bCs/>' : '',
+          fmt.italic ? '<w:i/><w:iCs/>' : '',
+          fmt.color ? `<w:color w:val="${fmt.color}"/>` : '<w:color w:val="000000"/>',
+          `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`,
+          fmt.underline ? '<w:u w:val="single"/>' : ''
+        ].join('');
+        return `<w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r>`;
+      };
+
+      const buildDrawingRun = (meta) => `
+        <w:r>
+          <w:drawing>
+            <wp:inline distT="0" distB="0" distL="0" distR="0">
+              <wp:extent cx="${meta.cx}" cy="${meta.cy}"/>
+              <wp:docPr id="${meta.id}" name="${xmlEsc(meta.alt)}"/>
+              <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                  <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                    <pic:nvPicPr><pic:cNvPr id="${meta.id}" name="img_${meta.id}"/><pic:cNvPicPr/></pic:nvPicPr>
+                    <pic:blipFill><a:blip r:embed="${meta.rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+                    <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${meta.cx}" cy="${meta.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+                  </pic:pic>
+                </a:graphicData>
+              </a:graphic>
+            </wp:inline>
+          </w:drawing>
+        </w:r>`;
+
+      const collectRuns = (node, fmt) => {
+        if (node.nodeType === 3) {
+          const txt = node.nodeValue.replace(/\s+/g, ' ');
+          return txt === ' ' && !fmt.keepSpace ? '' : buildRun(txt, fmt);
+        }
+        if (node.nodeType !== 1) return '';
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'br') return '<w:r><w:br/></w:r>';
+        if (tag === 'img') {
+          const meta = imageMap.get(node);
+          return meta ? buildDrawingRun(meta) : '';
+        }
+        const st = node.style || {};
+        const nextFmt = {
+          bold: fmt.bold || tag === 'strong' || tag === 'b' || st.fontWeight === 'bold' || Number(st.fontWeight) >= 600,
+          italic: fmt.italic || tag === 'em' || tag === 'i' || st.fontStyle === 'italic',
+          underline: fmt.underline || tag === 'u' || (st.textDecoration || '').includes('underline'),
+          pt: st.fontSize ? parsePt(st.fontSize, fmt.pt) : fmt.pt,
+          color: st.color ? parseHexColor(st.color) : fmt.color,
+          keepSpace: true
+        };
+        let out = '';
+        node.childNodes.forEach(ch => { out += collectRuns(ch, nextFmt); });
+        return out;
+      };
+
+      const makeParagraph = (runsXml, opts = {}) => {
+        const alignMap = { center: 'center', right: 'right', justify: 'both', left: 'left' };
+        const jc = alignMap[opts.align] ? `<w:jc w:val="${alignMap[opts.align]}"/>` : '';
+        const indParts = [];
+        if (opts.indentFirst) indParts.push(`w:firstLine="${opts.indentFirst}"`);
+        if (opts.indentLeft) indParts.push(`w:left="${opts.indentLeft}"`);
+        const ind = indParts.length ? `<w:ind ${indParts.join(' ')}/>` : '';
+        const bdr = opts.bdr || '';
+        const spBefore = opts.spaceBefore != null ? opts.spaceBefore : 0;
+        const spAfter = opts.spaceAfter != null ? opts.spaceAfter : 60;
+        return `<w:p><w:pPr>${bdr}<w:spacing w:before="${spBefore}" w:after="${spAfter}" w:line="276" w:lineRule="auto"/>${ind}${jc}</w:pPr>${runsXml}</w:p>`;
+      };
+
+      const convertTable = (tableEl, maxWidthDxa = 9752) => {
+        const rows = Array.from(tableEl.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr, :scope > tr'));
+        if (rows.length === 0) return '';
+        const firstCells = Array.from(rows[0].children).filter(el => el.tagName === 'TD' || el.tagName === 'TH');
+        const totalCols = firstCells.reduce((s, c) => s + (parseInt(c.getAttribute('colspan'), 10) || 1), 0) || 1;
+        const hasBorders = rows.some(tr => Array.from(tr.children).some(td => (td.getAttribute('style') || '').includes('border:1px')));
+        const basePt = parsePt(tableEl.style.fontSize, defaultPt);
+        const marginLeftDxa = (tableEl.style.marginLeft || '').includes('px') ? Math.round(parseFloat(tableEl.style.marginLeft) * 15) : 0;
+        const tblW = Math.max(2000, maxWidthDxa - marginLeftDxa);
+
+        // Compute proportional column widths from first row
+        const colWidths = [];
+        if (firstCells.length === totalCols) {
+          let specified = 0;
+          let unspecifiedCount = 0;
+          const raw = firstCells.map(c => {
+            const w = c.style.width || '';
+            if (w.endsWith('%')) { const d = Math.round((parseFloat(w) / 100) * tblW); specified += d; return d; }
+            if (w.endsWith('px')) { const d = Math.round(parseFloat(w) * 15); specified += d; return d; }
+            unspecifiedCount += 1;
+            return 0;
+          });
+          const rem = Math.max(800 * Math.max(1, unspecifiedCount), tblW - specified);
+          const perUnspecified = unspecifiedCount > 0 ? Math.floor(rem / unspecifiedCount) : 0;
+          raw.forEach((v, i) => colWidths.push(v > 0 ? v : perUnspecified));
+          const sum = colWidths.reduce((a, b) => a + b, 0);
+          if (sum > 0 && Math.abs(sum - tblW) > 50) {
+            const scale = tblW / sum;
+            for (let i = 0; i < colWidths.length; i++) colWidths[i] = Math.round(colWidths[i] * scale);
+          }
+        } else {
+          const each = Math.floor(tblW / totalCols);
+          for (let i = 0; i < totalCols; i++) colWidths.push(each);
+        }
+
+        const bordersXml = hasBorders
+          ? `<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tblBorders>`
+          : `<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>`;
+
+        const cellMarXml = hasBorders
+          ? `<w:tblCellMar><w:top w:w="65" w:type="dxa"/><w:left w:w="85" w:type="dxa"/><w:bottom w:w="65" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar>`
+          : `<w:tblCellMar><w:top w:w="25" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="25" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>`;
+
+        const gridXml = `<w:tblGrid>${colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+
+        const trsXml = rows.map(tr => {
+          const isHeaderRow = tr.parentElement && tr.parentElement.tagName === 'THEAD';
+          const bg = parseHexColor(tr.style.backgroundColor);
+          const cells = Array.from(tr.children).filter(el => el.tagName === 'TD' || el.tagName === 'TH');
+          let colIdx = 0;
+          const tcsXml = cells.map(td => {
+            const span = parseInt(td.getAttribute('colspan'), 10) || 1;
+            let cellW = 0;
+            for (let k = 0; k < span; k++) cellW += (colWidths[colIdx + k] || Math.floor(tblW / totalCols));
+            colIdx += span;
+            const align = td.style.textAlign || (td.tagName === 'TH' ? 'center' : 'left');
+            const vAlign = td.style.verticalAlign === 'middle' ? '<w:vAlign w:val="center"/>' : '<w:vAlign w:val="top"/>';
+            const shd = bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${bg}"/>` : '';
+            const cellFmt = {
+              bold: td.tagName === 'TH' || td.style.fontWeight === 'bold',
+              italic: td.style.fontStyle === 'italic',
+              underline: (td.style.textDecoration || '').includes('underline'),
+              pt: parsePt(td.style.fontSize, basePt),
+              color: parseHexColor(td.style.color) || '000000'
+            };
+
+            // If cell has child block divs (like signature blocks or Kop Surat), emit one <w:p> per block child
+            const blockChildren = Array.from(td.children).filter(ch => ch.tagName === 'DIV' || ch.tagName === 'P');
+            let cellContent = '';
+            if (blockChildren.length > 0 && td.childNodes.length === blockChildren.length) {
+              cellContent = blockChildren.map(ch => {
+                if (ch.style.height && parseFloat(ch.style.height) >= 40 && !ch.textContent.trim()) {
+                  return makeParagraph('', { spaceBefore: 640, spaceAfter: 80 });
+                }
+                const chAlign = ch.style.textAlign || align;
+                const chFmt = { ...cellFmt, pt: parsePt(ch.style.fontSize, cellFmt.pt), bold: cellFmt.bold || ch.style.fontWeight === 'bold', underline: cellFmt.underline || (ch.style.textDecoration || '').includes('underline') };
+                return makeParagraph(collectRuns(ch, chFmt), { align: chAlign, spaceAfter: 30 });
+              }).join('');
+            } else {
+              cellContent = makeParagraph(collectRuns(td, cellFmt), { align, spaceAfter: 30 });
+            }
+            if (!cellContent) cellContent = '<w:p/>';
+
+            return `<w:tc><w:tcPr><w:tcW w:w="${cellW}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${shd}${vAlign}</w:tcPr>${cellContent}</w:tc>`;
+          }).join('');
+          return `<w:tr>${isHeaderRow ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${tcsXml}</w:tr>`;
+        }).join('');
+
+        return `<w:tbl><w:tblPr><w:tblW w:w="${tblW}" w:type="dxa"/>${marginLeftDxa ? `<w:tblInd w:w="${marginLeftDxa}" w:type="dxa"/>` : ''}${bordersXml}${cellMarXml}</w:tblPr>${gridXml}${trsXml}</w:tbl>`;
+      };
+
+      const convertNodeList = (nodes, inheritedFmt = { pt: defaultPt }) => {
+        let xml = '';
+        nodes.forEach(node => {
+          if (node.nodeType === 3) {
+            const txt = node.nodeValue.trim();
+            if (txt) xml += makeParagraph(buildRun(txt, inheritedFmt));
+            return;
+          }
+          if (node.nodeType !== 1) return;
+          const tag = node.tagName.toLowerCase();
+          const st = node.style || {};
+
+          if (tag === 'br' && (st.pageBreakBefore === 'always' || (node.getAttribute('style') || '').includes('page-break-before'))) {
+            xml += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+            return;
+          }
+          if (node.classList.contains('page-break-before') && !tag.startsWith('br')) {
+            xml += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+          }
+          if (node.classList.contains('kop-border')) {
+            xml += makeParagraph('', { bdr: '<w:pBdr><w:bottom w:val="double" w:sz="12" w:space="1" w:color="000000"/></w:pBdr>', spaceBefore: 20, spaceAfter: 140 });
+            return;
+          }
+          if (tag === 'div' && st.borderTop && !node.textContent.trim() && !node.querySelector('img')) {
+            xml += makeParagraph('', { bdr: '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>', spaceBefore: 20, spaceAfter: 120 });
+            return;
+          }
+          if (tag === 'table') {
+            xml += convertTable(node);
+            xml += makeParagraph('', { spaceAfter: 40 });
+            return;
+          }
+          // Photo grid (display:grid; grid-template-columns:1fr 1fr) -> 2-col table
+          if (tag === 'div' && (st.display === 'grid' || (node.getAttribute('style') || '').includes('grid-template-columns'))) {
+            const cards = Array.from(node.children);
+            if (cards.length > 0) {
+              const gridTbl = document.createElement('table');
+              for (let i = 0; i < cards.length; i += 2) {
+                const tr = document.createElement('tr');
+                for (let j = 0; j < 2; j++) {
+                  const td = document.createElement('td');
+                  td.setAttribute('style', 'border:1px solid #000000; padding:6px; width:50%; vertical-align:top;');
+                  if (cards[i + j]) {
+                    Array.from(cards[i + j].childNodes).forEach(ch => td.appendChild(ch));
+                  }
+                  tr.appendChild(td);
+                }
+                gridTbl.appendChild(tr);
+              }
+              xml += convertTable(gridTbl);
+              xml += makeParagraph('', { spaceAfter: 80 });
+            }
+            return;
+          }
+
+          const hasNestedBlocks = Array.from(node.children).some(ch => {
+            const ct = ch.tagName.toLowerCase();
+            return ct === 'table' || ct === 'div' || ct === 'p' || ch.classList.contains('kop-border') || (ct === 'br' && (ch.getAttribute('style') || '').includes('page-break-before'));
+          });
+
+          const nextFmt = {
+            ...inheritedFmt,
+            bold: inheritedFmt.bold || st.fontWeight === 'bold' || Number(st.fontWeight) >= 600,
+            italic: inheritedFmt.italic || st.fontStyle === 'italic',
+            underline: inheritedFmt.underline || (st.textDecoration || '').includes('underline'),
+            pt: st.fontSize ? parsePt(st.fontSize, inheritedFmt.pt) : inheritedFmt.pt
+          };
+
+          if (hasNestedBlocks) {
+            xml += convertNodeList(Array.from(node.childNodes), nextFmt);
+          } else {
+            const runs = collectRuns(node, nextFmt);
+            if (runs || tag === 'p') {
+              xml += makeParagraph(runs, {
+                align: st.textAlign || '',
+                indentFirst: (st.textIndent || '').includes('px') ? Math.round(parseFloat(st.textIndent) * 15) : 0,
+                indentLeft: (st.marginLeft || '').includes('px') ? Math.round(parseFloat(st.marginLeft) * 15) : 0,
+                spaceBefore: (st.marginTop || '').includes('px') ? Math.round(parseFloat(st.marginTop) * 12) : 0,
+                spaceAfter: (st.marginBottom || '').includes('px') ? Math.round(parseFloat(st.marginBottom) * 12) : 80
+              });
+            }
+          }
+        });
+        return xml;
+      };
+
+      const bodyXml = convertNodeList(Array.from(clone.childNodes));
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+  <w:body>
+    ${bodyXml}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="${Math.round(defaultPt * 2)}"/><w:szCs w:val="${Math.round(defaultPt * 2)}"/></w:rPr></w:rPrDefault></w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+</w:styles>`;
+
+      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  ${mediaFiles.map(m => `<Relationship Id="${m.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${m.target}"/>`).join('')}
+</Relationships>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Default Extension="jpg" ContentType="image/jpeg"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+      const zipEntries = [
+        { name: '[Content_Types].xml', data: contentTypesXml },
+        { name: '_rels/.rels', data: rootRelsXml },
+        { name: 'word/_rels/document.xml.rels', data: relsXml },
+        { name: 'word/styles.xml', data: stylesXml },
+        { name: 'word/document.xml', data: documentXml },
+        ...mediaFiles.map(m => ({ name: m.name, data: m.bytes }))
+      ];
+      return createZipBlob(zipEntries, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+
     async function downloadDocumentAsDoc(docType) {
       const cfg = DOC_CONFIG[docType];
       const act = getActiveActivity();
       if (!act) return;
-      const wordHtml = await buildWord2010DocumentHtml(act, docType);
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+      const docxBlob = await htmlPaperToDocxBlob(act, docType);
+      const url = URL.createObjectURL(docxBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${cfg.filePrefix}_${act.nomor.replace(/[\/\\:*?"<>|]/g, '_')}_Word2010.doc`;
+      a.download = `${cfg.filePrefix}_${act.nomor.replace(/[\/\\:*?"<>|]/g, '_')}.docx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`File Microsoft Word 2010 (.doc) ${cfg.titlePrefix} berhasil diunduh rapi!`, 'success');
+      showToast(`File Microsoft Word (.docx) ${cfg.titlePrefix} berhasil diunduh dan siap dibuka langsung di Word!`, 'success');
     }
 
     function downloadNotaAsDoc() { return downloadDocumentAsDoc('nota'); }
@@ -6938,7 +7447,32 @@
       }
     }
 
-    function handleEmployeeMultiPhotoUpload(event, empId, category) {
+    function compressImageFileToDataUrl(file, maxWidth = 960, quality = 0.78) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (err) {
+              resolve(ev.target.result);
+            }
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleEmployeeMultiPhotoUpload(event, empId, category) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
       const act = getActiveActivity();
@@ -6952,23 +7486,25 @@
 
       if (!Array.isArray(act.photos)) act.photos = [];
 
-      files.forEach((file, i) => {
-        const objectUrl = URL.createObjectURL(file);
+      for (let i = 0; i < files.length; i++) {
+        const dataUrl = await compressImageFileToDataUrl(files[i]);
+        if (!dataUrl) continue;
         const defaultCaption = part && part.output
           ? `${category}: ${part.output}`
           : `${category} pelaksanaan lembur oleh ${pegawaiName}`;
         act.photos.push({
           id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
           empId,
-          url: objectUrl,
+          url: dataUrl,
           pegawaiName,
           category,
           caption: defaultCaption,
           timestamp
         });
-      });
+      }
 
       event.target.value = '';
+      act.customLaporanHtml = null;
       saveState();
       renderKegiatanAndFoto();
       showToast(`Berhasil menambahkan ${files.length} ${category.toLowerCase()} untuk ${pegawaiName}!`, 'success');
@@ -6983,12 +7519,13 @@
         }
         p.status = 'Selesai';
       });
+      act.customLaporanHtml = null;
       saveState();
       renderKegiatanAndFoto();
       showToast('Template capaian output otomatis diisi untuk seluruh peserta.', 'success');
     }
 
-    function handlePhotoUploadSubmit(event) {
+    async function handlePhotoUploadSubmit(event) {
       event.preventDefault();
       const act = getActiveActivity();
       if (!act) return;
@@ -7006,21 +7543,23 @@
       const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
 
       if (!Array.isArray(act.photos)) act.photos = [];
-      files.forEach((file, i) => {
-        const objectUrl = URL.createObjectURL(file);
+      for (let i = 0; i < files.length; i++) {
+        const dataUrl = await compressImageFileToDataUrl(files[i]);
+        if (!dataUrl) continue;
         act.photos.push({
           id: 'photo-' + Date.now() + '-' + i,
           empId: selectedEmpId,
-          url: objectUrl,
+          url: dataUrl,
           pegawaiName,
           category,
           caption,
           timestamp
         });
-      });
+      }
 
       fileInput.value = '';
       document.getElementById('photoCaptionInput').value = '';
+      act.customLaporanHtml = null;
       saveState();
       renderKegiatanAndFoto();
       showToast(`${files.length} file dokumentasi berhasil ditambahkan ke galeri & laporan akhir.`, 'success');
@@ -7030,6 +7569,7 @@
       const act = getActiveActivity();
       if (!act) return;
       act.photos = (act.photos || []).filter(p => p.id !== photoId);
+      act.customLaporanHtml = null;
       saveState();
       renderKegiatanAndFoto();
       showToast('Foto dokumentasi dihapus.', 'info');
@@ -7309,7 +7849,7 @@
           banner.querySelector('div').innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Web App Apps Script Terpasang:</strong> Database Spreadsheet &amp; Folder Google Docs siap sinkronisasi 2 arah.${appState.integration.lastSync ? ` <span class="text-emerald-700 font-semibold">(Terakhir: ${appState.integration.lastSync})</span>` : ''}`;
         } else {
           banner.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2';
-          banner.querySelector('div').innerHTML = `<strong>Cara Menghubungkan Spreadsheet &amp; Folder Google Docs (1x Setup):</strong> Buka <a href="${sheetHref}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-blue-700">Spreadsheet SIM Lembur</a> &rarr; menu <strong>Extensions &gt; Apps Script</strong> &rarr; tempel isi <code>Code.gs</code> di bawah &rarr; <strong>Deploy &gt; New deployment (Web app, Execute as: Me, Who has access: Anyone)</strong> &rarr; tempel URL <code>/exec</code> di bawah.`;
+          banner.querySelector('div').innerHTML = `<strong>Cara Menghubungkan Spreadsheet &amp; Folder Google Docs (1x Setup):</strong> Buka <a href="${sheetHref}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-blue-700">Spreadsheet SIM Lembur</a> &rarr; menu <strong>Extensions &gt; Apps Script</strong> &rarr; tempel isi <code>Code.gs</code> &rarr; <strong>Save</strong> &rarr; pilih fungsi <code>setupIzinGoogle</code> lalu klik <strong>Run</strong> (setujui izin Google Drive) &rarr; <strong>Deploy &gt; New deployment (Web app, Execute as: Me, Anyone)</strong> &rarr; tempel URL <code>/exec</code> di bawah.`;
         }
       }
 
