@@ -153,10 +153,15 @@
             <span id="mobileSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="mobileSyncText">Sheets: Perlu Web App</span>
           </button>
+          <!-- Employee Portal Mode Badge (hidden in Admin mode) -->
+          <span id="employeePortalHeaderBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Portal Input &amp; Monitoring Pegawai</span>
+          </span>
         </div>
 
         <!-- Right Controls: Sync Status, Active Activity Selector, + Baru -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div id="headerRightControls" class="flex flex-wrap items-center gap-2 sm:gap-3">
           <!-- Desktop Google Sheets Status Badge -->
           <button type="button" onclick="syncWithGoogleSheets()" id="headerSyncBadge" class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/25 transition cursor-pointer">
             <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -180,7 +185,7 @@
       </div>
 
       <!-- Navigation Tabs (6 Tabs) -->
-      <nav aria-label="Navigasi Utama" class="flex items-center gap-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
+      <nav id="mainNavTabs" aria-label="Navigasi Utama" class="flex items-center gap-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
         <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-navy-200 hover:text-white hover:bg-white/10">
           <i class="fa-solid fa-chart-pie"></i>
           <span>Dashboard</span>
@@ -210,7 +215,7 @@
   </header>
 
   <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+  <main id="mainWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-6 hidden">
@@ -297,6 +302,9 @@
         </div>
       </div>
 
+      <!-- Monitoring Kelengkapan Laporan & Dokumentasi -->
+      <div id="dashboardMonitoringPanel" class="bg-white rounded-2xl shadow-sm border border-navy-100 p-5 space-y-4"></div>
+
       <!-- Activity List Table -->
       <div class="bg-white rounded-2xl shadow-sm border border-navy-100 overflow-hidden">
         <div class="px-5 py-4 border-b border-navy-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -375,6 +383,9 @@
 
     <!-- ==================== TAB 2: PENGAJUAN & HITUNG BIAYA ==================== -->
     <section id="tab-pengajuan" class="tab-panel space-y-6 hidden">
+      <!-- SUITE LOCK & SAVE BANNER -->
+      <div id="pengajuanLockBanner" class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"></div>
+
       <!-- BOX 1: FORM NOTA DINAS & JADWAL -->
       <div class="bg-white rounded-2xl shadow-sm border border-navy-100 overflow-hidden">
         <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-5 py-3.5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -906,7 +917,11 @@
               <p id="costCalcTariffInfo" class="text-[11px] text-navy-200">Gol. IV: Rp 72.000/jam + Makan Rp 41.000/hr | Gol. III &amp; PPPK IX: Rp 60.000/jam + Makan Rp 37.000/hr | Gol. II &amp; PPPK V/VII: Rp 48.000/jam + Makan Rp 35.000/hr</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="saveSuitePengajuanBtn" onclick="saveAndLockActivitySuite()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-lock"></i>
+              <span>Simpan Seluruh Rangkaian</span>
+            </button>
             <button type="button" onclick="switchTab('notadinas')" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow-sm transition cursor-pointer">
               <span>Lanjut ke Nota Dinas</span>
               <i class="fa-solid fa-arrow-right ml-1"></i>
@@ -1689,11 +1704,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="saveSuiteNotaBtn" onclick="saveAndLockActivitySuite()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-lock"></i>
+              <span>Simpan Seluruh Rangkaian</span>
+            </button>
             <button type="button" id="toggleDocEditBtn" onclick="toggleNotaEditable()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-pen-to-square"></i>
               <span id="toggleDocEditLabel">Selesai Edit &amp; Kunci</span>
             </button>
-            <button type="button" onclick="resetNotaToForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
+            <button type="button" id="resetNotaBtn" onclick="resetNotaToForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-arrows-rotate"></i>
               <span>Reset ke Form</span>
             </button>
@@ -1760,6 +1779,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Suite Lock Status Banner (No-Print) -->
+      <div id="notaLockBanner" class="no-print hidden rounded-2xl border p-4"></div>
 
       <!-- A4 Official Paper Container -->
       <div class="print-only-container bg-slate-200/70 p-2 sm:p-6 rounded-2xl flex justify-center">
@@ -2178,6 +2200,35 @@
 
     <!-- ==================== TAB 4: INPUT KEGIATAN & FOTO ==================== -->
     <section id="tab-kegiatan" class="tab-panel hidden space-y-6">
+      <!-- Shareable Employee Input Portal Link & Live Monitoring Box -->
+      <div id="tab4EmployeeLinkBox" class="bg-white rounded-2xl shadow-sm border border-sky-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold mb-1">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>Link Terpisah Input Pegawai &amp; Monitoring</span>
+            </div>
+            <h3 class="text-sm font-bold text-navy-900">Bagikan Link Khusus Pegawai untuk Input Foto Kegiatan &amp; Capaian Output</h3>
+            <p class="text-[11px] text-slate-600 mt-0.5">Pegawai cukup membuka link ini untuk mengisi laporan hasil &amp; upload foto/screenshot tanpa mengakses menu perhitungan biaya, nota dinas, maupun master tarif.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="copyEmployeeInputLink()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-copy"></i>
+              <span>Salin Link Pegawai</span>
+            </button>
+            <button type="button" onclick="openEmployeeInputPortalTab()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-up-right-from-square"></i>
+              <span>Buka Portal Pegawai</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+          <span class="text-[11px] font-bold text-slate-500 px-2 shrink-0">URL Portal:</span>
+          <input type="text" id="employeeShareUrlDisplay" readonly class="flex-1 bg-transparent text-xs font-mono text-navy-900 px-2 py-1 focus:outline-none select-all" />
+        </div>
+        <div id="tab4MonitoringSummary" class="pt-1"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left Column (8 cols): Per-Person Output, Status & Multi-Photo/Screenshot Uploader -->
         <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-navy-100 overflow-hidden">
@@ -3280,11 +3331,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="saveSuiteLaporanBtn" onclick="saveAndLockActivitySuite()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-lock"></i>
+              <span>Simpan Seluruh Rangkaian</span>
+            </button>
             <button type="button" id="toggleLaporanEditBtn" onclick="toggleLaporanEditable()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-pen-to-square"></i>
               <span id="toggleLaporanEditLabel">Edit Langsung Dokumen</span>
             </button>
-            <button type="button" onclick="resetLaporanToForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
+            <button type="button" id="resetLaporanBtn" onclick="resetLaporanToForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-arrows-rotate"></i>
               <span>Reset ke Form</span>
             </button>
@@ -3355,6 +3410,10 @@
           </button>
         </div>
       </div>
+
+      <!-- Monitoring Kelengkapan Laporan & Dokumentasi (No-Print) -->
+      <div id="laporanLockBanner" class="no-print hidden rounded-2xl border p-4"></div>
+      <div id="laporanMonitoringPanel" class="no-print bg-white rounded-2xl shadow-sm border border-navy-100 p-5 space-y-4"></div>
 
       <!-- Official A4 Report Document -->
       <div class="print-only-container bg-slate-200/70 p-2 sm:p-6 rounded-2xl flex justify-center">
@@ -4824,6 +4883,123 @@
     </section>
   </main>
 
+  <!-- ==================== STANDALONE EMPLOYEE INPUT & MONITORING PORTAL ==================== -->
+  <section id="employeePortalSection" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Top Activity Summary Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-navy-100 p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold mb-1.5">
+            <i class="fa-solid fa-id-badge"></i>
+            <span id="portalActNomorBadge">Kegiatan: -</span>
+          </div>
+          <h2 id="portalActPerihal" class="text-lg font-extrabold text-navy-900">-</h2>
+          <p id="portalActSchedule" class="text-xs text-slate-600 mt-1">-</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="refreshPortalFromSheets()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Refresh Monitoring</span>
+          </button>
+          <button type="button" onclick="exitEmployeePortalMode()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Ke Aplikasi Admin</span>
+          </button>
+        </div>
+      </div>
+      <div id="portalSyncStatusNotice" class="text-[11px] rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600"></div>
+    </div>
+
+    <!-- Employee Input Form -->
+    <div class="bg-white rounded-2xl shadow-sm border border-navy-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-5 py-3.5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold"><i class="fa-solid fa-upload mr-1.5 text-sky-400"></i>Form Input Laporan Output &amp; Upload Dokumentasi Pegawai</h3>
+          <p class="text-[11px] text-navy-200">Pilih nama Anda, isi capaian output lembur, dan unggah foto kegiatan / screenshot hasil pekerjaan.</p>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label for="portalEmpSelect" class="block text-xs font-bold text-navy-900 mb-1">Nama Pegawai Peserta Lembur</label>
+            <select id="portalEmpSelect" onchange="onPortalEmployeeChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500"></select>
+          </div>
+          <div>
+            <label for="portalEmpStatusSelect" class="block text-xs font-bold text-navy-900 mb-1">Status Pelaksanaan</label>
+            <select id="portalEmpStatusSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-blue-500">
+              <option value="Selesai">Selesai 100%</option>
+              <option value="Dalam Proses">Dalam Proses</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700">
+          <span class="font-bold text-navy-900">Uraian Tugas Anda:</span>
+          <span id="portalEmpTaskInfo" class="ml-1">-</span>
+        </div>
+
+        <div>
+          <label for="portalEmpOutputInput" class="block text-xs font-bold text-navy-900 mb-1">Laporan Capaian / Output Hasil Kerja</label>
+          <textarea id="portalEmpOutputInput" rows="3" placeholder="Contoh: Terselesaikannya verifikasi 120 dokumen SE 2026 dengan status bersih anomali (0 error)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 bg-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end p-4 rounded-xl bg-blue-50/50 border border-blue-200/80">
+          <div>
+            <label for="portalPhotoCategorySelect" class="block text-xs font-bold text-navy-900 mb-1">Kategori Dokumentasi</label>
+            <select id="portalPhotoCategorySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+              <option value="Foto Kegiatan">Foto Kegiatan</option>
+              <option value="Screenshot Hasil">Screenshot Hasil</option>
+            </select>
+          </div>
+          <div>
+            <label for="portalPhotoCaptionInput" class="block text-xs font-bold text-navy-900 mb-1">Keterangan Foto (Opsional)</label>
+            <input type="text" id="portalPhotoCaptionInput" placeholder="Kosongkan untuk keterangan otomatis" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
+          </div>
+          <div>
+            <label for="portalPhotoFilesInput" class="block text-xs font-bold text-navy-900 mb-1">Pilih Foto / Screenshot (Bisa Multi-File)</label>
+            <input type="file" id="portalPhotoFilesInput" accept="image/*" multiple class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+          </div>
+        </div>
+
+        <div id="portalEmpPhotoList" class="space-y-2"></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="portalSubmitBtn" onclick="submitEmployeePortalForm()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Simpan Output &amp; Dokumentasi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Employee Completeness Monitoring Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-navy-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-navy-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-navy-900"><i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i>Monitoring Kelengkapan Laporan &amp; Dokumentasi Pegawai</h3>
+          <p class="text-[11px] text-slate-500">Pantau pegawai yang sudah melengkapi laporan hasil &amp; foto dokumentasi vs yang belum lengkap.</p>
+        </div>
+        <div id="portalMonitoringBadge" class="text-xs font-bold"></div>
+      </div>
+      <div id="portalMonitoringSummary" class="px-5 pt-4"></div>
+      <div class="overflow-x-auto p-5 pt-3">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 text-navy-800 border-b border-navy-100 text-[11px] uppercase tracking-wider">
+              <th class="py-2.5 px-3 font-bold">No</th>
+              <th class="py-2.5 px-3 font-bold">Nama Pegawai</th>
+              <th class="py-2.5 px-3 font-bold text-center">Laporan Output</th>
+              <th class="py-2.5 px-3 font-bold text-center">Dokumentasi Foto</th>
+              <th class="py-2.5 px-3 font-bold">Ringkasan Hasil</th>
+              <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="portalMonitoringTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
@@ -4988,6 +5164,48 @@
       '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
       '}',
       '',
+            'function writeJsonChunks_(ss, rawStateObj) {',
+      '  let sJson = ss.getSheetByName("Database_JSON") || ss.insertSheet("Database_JSON");',
+      '  sJson.clear();',
+      '  sJson.appendRow(["Terakhir_Diperbarui", "Payload_JSON", "Chunk_Info"]);',
+      '  const str = JSON.stringify(rawStateObj || {});',
+      '  const size = 40000;',
+      '  const total = Math.max(1, Math.ceil(str.length / size));',
+      '  const nowIso = new Date().toISOString();',
+      '  for (let i = 0; i < total; i++) {',
+      '    sJson.appendRow([nowIso, str.slice(i * size, (i + 1) * size), (i + 1) + "/" + total]);',
+      '  }',
+      '  return nowIso;',
+      '}',
+      '',
+      'function readJsonChunks_(ss) {',
+      '  const sJson = ss.getSheetByName("Database_JSON");',
+      '  if (!sJson || sJson.getLastRow() < 2) return null;',
+      '  const rows = sJson.getRange(2, 1, sJson.getLastRow() - 1, 2).getValues();',
+      '  const rawStr = rows.map(function (r) { return String(r[1] || ""); }).join("");',
+      '  if (!rawStr) return null;',
+      '  return { rawState: JSON.parse(rawStr), updatedAt: rows[0][0] || "" };',
+      '}',
+      '',
+      'function writeMonitoringSheet_(ss, rawStateObj) {',
+      '  let sMon = ss.getSheetByName("Monitoring_Pegawai") || ss.insertSheet("Monitoring_Pegawai");',
+      '  sMon.clear();',
+      '  sMon.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Status Pelaksanaan", "Capaian Output", "Jumlah Dokumentasi", "Kelengkapan"]);',
+      '  const employees = (rawStateObj && rawStateObj.employees) || [];',
+      '  const empMap = {};',
+      '  employees.forEach(function (em) { empMap[em.id] = em; });',
+      '  ((rawStateObj && rawStateObj.activities) || []).forEach(function (act) {',
+      '    const photos = act.photos || [];',
+      '    (act.participants || []).forEach(function (p) {',
+      '      const emp = empMap[p.empId] || { nama: p.empId, nip: "-" };',
+      '      const hasOut = !!(p.output && String(p.output).trim());',
+      '      const photoCount = photos.filter(function (ph) { return ph.empId === p.empId || ph.pegawaiName === emp.nama; }).length;',
+      '      const statusLengkap = (hasOut && photoCount > 0) ? "Lengkap" : (!hasOut && photoCount === 0 ? "Belum Ada Laporan & Dokumentasi" : (!hasOut ? "Belum Ada Laporan" : "Belum Ada Dokumentasi"));',
+      '      sMon.appendRow([act.nomor || "", act.perihal || "", emp.nama, emp.nip, p.status || "Dalam Proses", p.output || "", photoCount, statusLengkap]);',
+      '    });',
+      '  });',
+      '}',
+      '',
       'function doGet(e) {',
       '  try {',
       '    const p = (e && e.parameter) || {};',
@@ -4997,12 +5215,11 @@
       '    }',
       "    if (action === 'loadDatabase') {",
       '      const ss = SpreadsheetApp.openById(p.spreadsheetId || SHEET_ID);',
-      '      const sJson = ss.getSheetByName("Database_JSON");',
-      '      if (!sJson || sJson.getLastRow() < 2) {',
+      '      const loaded = readJsonChunks_(ss);',
+      '      if (!loaded) {',
       '        return jsonOut({ status: "empty", message: "Belum ada data Database_JSON di Spreadsheet." });',
       '      }',
-      '      const rawStr = sJson.getRange(2, 2).getValue();',
-      '      return jsonOut({ status: "success", rawState: JSON.parse(rawStr), updatedAt: sJson.getRange(2, 1).getValue() });',
+      '      return jsonOut({ status: "success", rawState: loaded.rawState, updatedAt: loaded.updatedAt });',
       '    }',
       "    if (action === 'getDocContent') {",
       '      const docId = p.docId;',
@@ -5086,10 +5303,8 @@
       '    }',
       "    if (payload.action === 'syncDatabase') {",
       '      const ss = SpreadsheetApp.openById(payload.spreadsheetId || SHEET_ID);',
-      '      // 1. Database_JSON',
-      '      let sJson = ss.getSheetByName("Database_JSON") || ss.insertSheet("Database_JSON");',
-      '      sJson.clear(); sJson.appendRow(["Terakhir_Diperbarui", "Payload_JSON"]);',
-      '      sJson.appendRow([new Date().toISOString(), JSON.stringify(payload.rawState || {})]);',
+      '      // 1. Database_JSON (multi-row chunked agar muat data foto terkompresi >50rb karakter)',
+      '      const updatedAt = writeJsonChunks_(ss, payload.rawState || {});',
       '      // 2. Master_Pegawai',
       '      let sEmp = ss.getSheetByName("Master_Pegawai") || ss.insertSheet("Master_Pegawai");',
       '      sEmp.clear(); sEmp.appendRow(["No", "ID", "Nama Lengkap", "NIP", "Jabatan", "Golongan", "Status"]);',
@@ -5109,7 +5324,47 @@
       '      let sCost = ss.getSheetByName("Rincian_Biaya_Lembur") || ss.insertSheet("Rincian_Biaya_Lembur");',
       '      sCost.clear(); sCost.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Golongan", "Tanggal", "Hari", "Jam", "Uang Lembur", "Uang Makan", "Bruto", "Tarif PPh (%)", "Potongan PPh 21", "Jumlah Bersih"]);',
       '      (payload.costRows || []).forEach(r => sCost.appendRow([r.nomor, r.perihal, r.nama, r.nip, r.gol, r.tanggal, r.hari, r.jam, r.uangLembur, r.uangMakan, r.bruto, r.tarifPph, r.potonganPph, r.jumlahBersih]));',
-      '      return jsonOut({ status: "success", sheetUrl: ss.getUrl(), updatedAt: new Date().toISOString() });',
+      '      // 6. Monitoring_Pegawai',
+      '      writeMonitoringSheet_(ss, payload.rawState || {});',
+      '      return jsonOut({ status: "success", sheetUrl: ss.getUrl(), updatedAt: updatedAt });',
+      '    }',
+      "    if (payload.action === 'submitEmployeeProgress') {",
+      '      const lock = LockService.getScriptLock();',
+      '      lock.waitLock(20000);',
+      '      try {',
+      '        const ss = SpreadsheetApp.openById(payload.spreadsheetId || SHEET_ID);',
+      '        const loaded = readJsonChunks_(ss);',
+      '        if (!loaded || !loaded.rawState) {',
+      '          return jsonOut({ status: "error", message: "Database_JSON di Spreadsheet masih kosong. Admin harus klik Sinkron ke Spreadsheet terlebih dahulu." });',
+      '        }',
+      '        const rawState = loaded.rawState;',
+      '        const acts = rawState.activities || [];',
+      '        const targetAct = acts.find(function (a) { return a.id === payload.activityId; }) || acts[0];',
+      '        if (!targetAct) {',
+      '          return jsonOut({ status: "error", message: "Kegiatan lembur tidak ditemukan di database." });',
+      '        }',
+      '        const part = (targetAct.participants || []).find(function (p) { return p.empId === payload.empId; });',
+      '        if (part) {',
+      '          if (typeof payload.output === "string") part.output = payload.output;',
+      '          if (typeof payload.status === "string" && payload.status) part.status = payload.status;',
+      '        }',
+      '        if (!Array.isArray(targetAct.photos)) targetAct.photos = [];',
+      '        const delIds = payload.deletedPhotoIds || [];',
+      '        if (delIds.length > 0) {',
+      '          targetAct.photos = targetAct.photos.filter(function (ph) { return delIds.indexOf(ph.id) === -1; });',
+      '        }',
+      '        const existingIds = {};',
+      '        targetAct.photos.forEach(function (ph) { existingIds[ph.id] = true; });',
+      '        (payload.newPhotos || []).forEach(function (ph) {',
+      '          if (ph && ph.id && !existingIds[ph.id]) { targetAct.photos.push(ph); existingIds[ph.id] = true; }',
+      '        });',
+      '        targetAct.customLaporanHtml = null;',
+      '        const updatedAt = writeJsonChunks_(ss, rawState);',
+      '        writeMonitoringSheet_(ss, rawState);',
+      '        return jsonOut({ status: "success", rawState: rawState, updatedAt: updatedAt });',
+      '      } finally {',
+      '        lock.releaseLock();',
+      '      }',
       '    }',
       '    return jsonOut({ status: "ok" });',
       '  } catch (err) {',
@@ -5181,6 +5436,8 @@
             tembusan: 'Arsip Subbagian Umum BPS Kabupaten Empat Lawang',
             dasar: 'Program Kerja dan Anggaran DIPA BPS Kabupaten Empat Lawang Tahun Anggaran 2026 serta target penyelesaian bersih anomali dan administrasi Sensus Ekonomi 2026.',
             signerId: 'emp-01',
+            locked: true,
+            savedAt: '27/11/2026, 16:00 WIB',
             customNotaHtml: null,
             customLaporanHtml: null,
             notaDocUrl: '',
@@ -5332,6 +5589,8 @@
           tanggalLaporan: tLaporan,
           jamMulai: normalizeTime24(act.jamMulai, '08:00'),
           jamSelesai: normalizeTime24(act.jamSelesai, '16:00'),
+          locked: Boolean(act.locked),
+          savedAt: act.savedAt || '',
           customLaporanHtml: act.customLaporanHtml || null,
           notaDocUrl: act.notaDocUrl || '',
           laporanDocUrl: act.laporanDocUrl || ''
@@ -5634,6 +5893,8 @@
         tembusan: 'Arsip Subbagian Umum BPS Kabupaten Empat Lawang',
         dasar: 'Program Kerja dan Anggaran DIPA BPS Kabupaten Empat Lawang Tahun Anggaran 2026.',
         signerId: 'emp-01',
+        locked: false,
+        savedAt: '',
         customNotaHtml: null,
         customLaporanHtml: null,
         notaDocUrl: '',
@@ -5687,6 +5948,291 @@
       );
     }
 
+    // ==================== SHARED MONITORING & SUITE LOCK HELPERS ====================
+    function computeActivityMonitoring(act, finArg) {
+      const fin = finArg || computeActivityFinancials(act);
+      const photos = act.photos || [];
+      const rows = fin.rows.map(r => {
+        const hasOutput = Boolean(r.output && String(r.output).trim());
+        const empPhotos = photos.filter(ph => ph.empId === r.empId || ph.pegawaiName === r.emp.nama);
+        const hasDocs = empPhotos.length > 0;
+        const isDoneStatus = r.status === 'Selesai';
+        const isComplete = hasOutput && hasDocs && isDoneStatus;
+        const missingFlags = [];
+        if (!hasOutput) missingFlags.push('Belum Ada Laporan');
+        if (!hasDocs) missingFlags.push('Belum Ada Dokumentasi');
+        if (hasOutput && !isDoneStatus) missingFlags.push('Status Proses');
+        return {
+          ...r,
+          empPhotos,
+          hasOutput,
+          hasDocs,
+          isDoneStatus,
+          isComplete,
+          missingFlags
+        };
+      });
+
+      const missingReportList = rows.filter(r => !r.hasOutput);
+      const missingDocsList = rows.filter(r => !r.hasDocs);
+      const missingAnyList = rows.filter(r => !r.isComplete);
+      const completeCount = rows.length - missingAnyList.length;
+      const reportedCount = rows.length - missingReportList.length;
+      const documentedCount = rows.length - missingDocsList.length;
+
+      return {
+        totalParticipants: rows.length,
+        completeCount,
+        reportedCount,
+        documentedCount,
+        missingReportList,
+        missingDocsList,
+        missingAnyList,
+        rows,
+        isSavedLocked: Boolean(act.locked),
+        isAllComplete: rows.length > 0 && missingAnyList.length === 0
+      };
+    }
+
+    function renderMonitoringAlertHtml(act, mon, opts = {}) {
+      const title = opts.title || `Monitoring Kelengkapan (${act.nomor})`;
+      const missingReportNames = mon.missingReportList.map(r => r.emp.nama);
+      const missingDocsNames = mon.missingDocsList.map(r => r.emp.nama);
+      const lockBadge = mon.isSavedLocked
+        ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold"><i class="fa-solid fa-lock mr-1"></i>Rangkaian Terkunci</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold"><i class="fa-solid fa-lock-open mr-1"></i>Draft (Belum Dikunci)</span>';
+
+      const globalBanner = (opts.globalMissingReport > 0 || opts.globalMissingDocs > 0)
+        ? `<div class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5 inline-flex items-center gap-1.5">
+             <i class="fa-solid fa-bell"></i>
+             <span>Total Semua Kegiatan: ${opts.globalMissingReport} Belum Ada Laporan • ${opts.globalMissingDocs} Belum Ada Dokumentasi</span>
+           </div>`
+        : '';
+
+      const shareButtons = opts.showShareButtons
+        ? `<div class="flex flex-wrap items-center gap-1.5 shrink-0">
+             <button type="button" onclick="copyEmployeeInputLink('${act.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold transition cursor-pointer">
+               <i class="fa-solid fa-link"></i><span>Salin Link Input Pegawai</span>
+             </button>
+             <button type="button" onclick="openEmployeeInputPortalTab('${act.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition cursor-pointer">
+               <i class="fa-solid fa-up-right-from-square"></i><span>Portal Pegawai</span>
+             </button>
+           </div>`
+        : '';
+
+      return `
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-navy-900"><i class="fa-solid fa-clipboard-check text-blue-600 mr-1.5"></i>${title}</h3>
+              ${lockBadge}
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Memantau status kelengkapan capaian laporan output dan dokumentasi foto/screenshot tiap peserta lembur.</p>
+          </div>
+          ${shareButtons}
+        </div>
+        ${globalBanner ? `<div>${globalBanner}</div>` : ''}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-xl p-3 border ${mon.isAllComplete ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Peserta Lengkap</div>
+            <div class="text-lg font-extrabold text-navy-900 mt-0.5">${mon.completeCount} <span class="text-xs font-semibold text-slate-500">/ ${mon.totalParticipants}</span></div>
+          </div>
+          <div class="rounded-xl p-3 border ${mon.missingReportList.length === 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+            <div class="text-[10px] font-bold uppercase ${mon.missingReportList.length === 0 ? 'text-emerald-700' : 'text-rose-700'}">Belum Ada Laporan</div>
+            <div class="text-lg font-extrabold ${mon.missingReportList.length === 0 ? 'text-emerald-800' : 'text-rose-700'} mt-0.5">${mon.missingReportList.length} <span class="text-xs font-semibold">Pegawai</span></div>
+          </div>
+          <div class="rounded-xl p-3 border ${mon.missingDocsList.length === 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+            <div class="text-[10px] font-bold uppercase ${mon.missingDocsList.length === 0 ? 'text-emerald-700' : 'text-amber-800'}">Belum Ada Dokumentasi</div>
+            <div class="text-lg font-extrabold ${mon.missingDocsList.length === 0 ? 'text-emerald-800' : 'text-amber-800'} mt-0.5">${mon.missingDocsList.length} <span class="text-xs font-semibold">Pegawai</span></div>
+          </div>
+          <div class="rounded-xl p-3 border ${mon.isSavedLocked ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Status Penyimpanan</div>
+            <div class="text-xs font-extrabold mt-1 ${mon.isSavedLocked ? 'text-emerald-800' : 'text-amber-800'}">${mon.isSavedLocked ? 'Tersimpan &amp; Terkunci' : 'Belum Dikunci'}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+          <div class="rounded-xl p-3 border ${missingReportNames.length > 0 ? 'bg-rose-50/70 border-rose-200 text-rose-900' : 'bg-emerald-50/70 border-emerald-200 text-emerald-900'}">
+            <div class="font-bold flex items-center gap-1.5 mb-1">
+              <i class="fa-solid ${missingReportNames.length > 0 ? 'fa-file-circle-xmark text-rose-600' : 'fa-circle-check text-emerald-600'}"></i>
+              <span>${missingReportNames.length > 0 ? `Pegawai Belum Ada Laporan (${missingReportNames.length})` : 'Seluruh Pegawai Sudah Mengisi Laporan Output'}</span>
+            </div>
+            <div class="leading-relaxed">${missingReportNames.length > 0 ? missingReportNames.join(', ') : 'Tidak ada tunggakan laporan output pada kegiatan ini.'}</div>
+          </div>
+          <div class="rounded-xl p-3 border ${missingDocsNames.length > 0 ? 'bg-amber-50/70 border-amber-200 text-amber-900' : 'bg-emerald-50/70 border-emerald-200 text-emerald-900'}">
+            <div class="font-bold flex items-center gap-1.5 mb-1">
+              <i class="fa-solid ${missingDocsNames.length > 0 ? 'fa-camera-slash text-amber-600' : 'fa-circle-check text-emerald-600'}"></i>
+              <span>${missingDocsNames.length > 0 ? `Pegawai Belum Ada Dokumentasi (${missingDocsNames.length})` : 'Seluruh Pegawai Sudah Mengunggah Dokumentasi'}</span>
+            </div>
+            <div class="leading-relaxed">${missingDocsNames.length > 0 ? missingDocsNames.join(', ') : 'Tidak ada tunggakan foto/screenshot dokumentasi pada kegiatan ini.'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function guardUnlockedSuite(act) {
+      if (!act || !act.locked) return true;
+      showToast('Rangkaian kegiatan ini sudah disimpan & dikunci. Klik tombol "Kelola" dari Dashboard jika ingin mengubah.', 'warning');
+      return false;
+    }
+
+    function saveAndLockActivitySuite() {
+      const act = getActiveActivity();
+      if (!act) return;
+
+      ['nota', 'laporan'].forEach(docType => {
+        const cfg = DOC_CONFIG[docType];
+        const paper = document.getElementById(cfg.paperId);
+        if (paper && paper.getAttribute('contenteditable') === 'true') {
+          act[cfg.customField] = paper.innerHTML;
+          paper.setAttribute('contenteditable', 'false');
+          paper.classList.remove('doc-editable-active');
+        }
+      });
+
+      const tMulai = act.tanggalMulai || '';
+      const tSelesai = act.tanggalSelesai || tMulai;
+      if (tMulai && (!act.tanggalNotaDinas || act.tanggalNotaDinas >= tMulai)) {
+        act.tanggalNotaDinas = addDaysIso(tMulai, -1);
+      }
+      if (tSelesai && (!act.tanggalLaporan || act.tanggalLaporan < tSelesai)) {
+        act.tanggalLaporan = addDaysIso(tSelesai, 1);
+      }
+
+      act.locked = true;
+      act.savedAt = new Date().toLocaleString('id-ID', { hour12: false });
+      saveState();
+      renderAllViews();
+      showToast(`Seluruh rangkaian (${act.nomor}) tersimpan & terkunci! Untuk mengubah lagi, klik "Kelola" dari Dashboard.`, 'success');
+
+      if (isWebAppConfigured() && typeof syncWithGoogleSheets === 'function') {
+        syncWithGoogleSheets({ silent: true });
+      }
+    }
+
+    function buildSuiteLockBannerHtml(act, contextLabel) {
+      if (act && act.locked) {
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50 border-emerald-200 text-emerald-950 rounded-2xl p-4 border">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-xs sm:text-sm font-extrabold text-emerald-950">Rangkaian Kegiatan Tersimpan &amp; Terkunci (${contextLabel})</h4>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Terkunci${act.savedAt ? ' • ' + act.savedAt : ''}</span>
+                </div>
+                <p class="text-[11px] text-emerald-800 mt-0.5">Perhitungan biaya, Nota Dinas, dan Laporan Akhir dikunci agar tidak berubah sembarangan. Untuk menyunting ulang, buka dari <strong>Dashboard &rarr; Kelola</strong>.</p>
+              </div>
+            </div>
+            <button type="button" onclick="switchTab('dashboard')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
+              <i class="fa-solid fa-sliders"></i>
+              <span>Buka Kelola di Dashboard</span>
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-amber-50 border-amber-200 text-amber-950 rounded-2xl p-4 border">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <i class="fa-solid fa-lock-open"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">Mode Kelola / Draft Aktif (${contextLabel})</h4>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Belum Dikunci</span>
+              </div>
+              <p class="text-[11px] text-amber-900 mt-0.5">Setelah Hitung Biaya, Nota Dinas, dan Laporan selesai disusun, klik <strong>Simpan Seluruh Rangkaian</strong> untuk menyimpan dan mengunci data.</p>
+            </div>
+          </div>
+          <button type="button" onclick="saveAndLockActivitySuite()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-lock"></i>
+            <span>Simpan Seluruh Rangkaian</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function applySuiteLockStateToUi(act) {
+      const isLocked = Boolean(act && act.locked);
+
+      const pengajuanBanner = document.getElementById('pengajuanLockBanner');
+      if (pengajuanBanner) {
+        pengajuanBanner.innerHTML = buildSuiteLockBannerHtml(act, 'Hitung Biaya, Nota Dinas & Laporan');
+        pengajuanBanner.className = 'block';
+      }
+      const notaBanner = document.getElementById('notaLockBanner');
+      if (notaBanner) {
+        notaBanner.innerHTML = buildSuiteLockBannerHtml(act, 'Nota Dinas Perintah');
+        notaBanner.className = 'no-print block';
+      }
+      const laporanBanner = document.getElementById('laporanLockBanner');
+      if (laporanBanner) {
+        laporanBanner.innerHTML = buildSuiteLockBannerHtml(act, 'Laporan Akhir Lembur');
+        laporanBanner.className = 'no-print block';
+      }
+
+      const pengajuanTab = document.getElementById('tab-pengajuan');
+      if (pengajuanTab) {
+        pengajuanTab.querySelectorAll('input, select, textarea, button').forEach(el => {
+          if (el.id === 'employeeChecklistSearch') return;
+          if (el.closest('#pengajuanLockBanner')) return;
+          const onclickStr = el.getAttribute('onclick') || '';
+          if (onclickStr.includes('switchTab(') || el.id === 'saveSuitePengajuanBtn') return;
+          el.disabled = isLocked;
+          el.classList.toggle('opacity-60', isLocked);
+          el.classList.toggle('cursor-not-allowed', isLocked);
+        });
+        pengajuanTab.querySelectorAll('label input[type="file"]').forEach(inp => {
+          const lbl = inp.closest('label');
+          if (lbl) {
+            lbl.classList.toggle('pointer-events-none', isLocked);
+            lbl.classList.toggle('opacity-60', isLocked);
+          }
+        });
+      }
+
+      ['saveSuitePengajuanBtn', 'saveSuiteNotaBtn', 'saveSuiteLaporanBtn'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.disabled = isLocked;
+        btn.classList.toggle('opacity-60', isLocked);
+        btn.classList.toggle('cursor-not-allowed', isLocked);
+        btn.innerHTML = isLocked
+          ? '<i class="fa-solid fa-lock"></i><span>Sudah Tersimpan &amp; Terkunci</span>'
+          : '<i class="fa-solid fa-lock"></i><span>Simpan Seluruh Rangkaian</span>';
+      });
+
+      ['toggleDocEditBtn', 'resetNotaBtn', 'toggleLaporanEditBtn', 'resetLaporanBtn'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.disabled = isLocked;
+        btn.classList.toggle('opacity-50', isLocked);
+        btn.classList.toggle('cursor-not-allowed', isLocked);
+      });
+
+      ['tab-notadinas', 'tab-laporan'].forEach(tabId => {
+        const tabEl = document.getElementById(tabId);
+        if (!tabEl) return;
+        tabEl.querySelectorAll('button[onclick*="formatDocText"]').forEach(btn => {
+          btn.disabled = isLocked;
+          btn.classList.toggle('opacity-50', isLocked);
+          btn.classList.toggle('cursor-not-allowed', isLocked);
+        });
+      });
+
+      if (isLocked) {
+        ['notaDinasPaper', 'laporanAkhirPaper'].forEach(pid => {
+          const p = document.getElementById(pid);
+          if (p) {
+            p.setAttribute('contenteditable', 'false');
+            p.classList.remove('doc-editable-active');
+          }
+        });
+      }
+    }
+
     // ==================== TAB 1: DASHBOARD RENDERER ====================
     function renderDashboard() {
       let grandActivities = appState.activities.length;
@@ -5695,25 +6241,36 @@
       let grandBruto = 0;
       let grandBersih = 0;
       let grandPhotos = 0;
+      let grandMissingReport = 0;
+      let grandMissingDocs = 0;
 
       const rowsHtml = appState.activities
         .map(act => {
           const fin = computeActivityFinancials(act);
+          const mon = computeActivityMonitoring(act, fin);
           grandOH += fin.totalOH;
           grandHours += fin.totalHours;
           grandBruto += fin.totalBruto;
           grandBersih += fin.totalBersih;
           grandPhotos += (act.photos || []).length;
+          grandMissingReport += mon.missingReportList.length;
+          grandMissingDocs += mon.missingDocsList.length;
 
           const isSelected = act.id === appState.activeActivityId;
-          const completedOutputs = fin.rows.filter(r => r.status === 'Selesai').length;
+          const lockBadgeHtml = act.locked
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-lock-open mr-1"></i>Draft</span>';
+          const monStatusHtml = mon.isAllComplete
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[10px]"><i class="fa-solid fa-circle-check mr-1"></i>Lengkap (${mon.completeCount}/${mon.totalParticipants})</span>`
+            : `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[10px]"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${mon.missingReportList.length} Blm Laporan • ${mon.missingDocsList.length} Blm Dokumentasi</span>`;
 
           return `
             <tr class="${isSelected ? 'bg-blue-50/60' : 'hover:bg-slate-50'} transition">
               <td class="py-3.5 px-4 align-top">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="font-bold text-navy-900">${act.nomor}</span>
                   ${isSelected ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white">Aktif</span>' : ''}
+                  ${lockBadgeHtml}
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   <i class="fa-regular fa-calendar mr-1"></i>${formatDateRangeShort(act.tanggalMulai, act.tanggalSelesai)} (${act.jamMulai}–${act.jamSelesai})
@@ -5737,19 +6294,22 @@
                 <div class="text-[11px] text-emerald-700 font-semibold">Bersih: ${formatRupiah(fin.totalBersih)}</div>
               </td>
               <td class="py-3.5 px-4 align-top text-center">
-                <div class="inline-flex items-center gap-2 text-[11px]">
-                  <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-                    <i class="fa-solid fa-check-circle mr-1"></i>${completedOutputs}/${fin.totalParticipants} Output
-                  </span>
-                  <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">
-                    <i class="fa-solid fa-camera mr-1"></i>${(act.photos || []).length} Foto
-                  </span>
+                <div class="flex flex-col items-center gap-1.5 text-[11px]">
+                  <div class="inline-flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                      <i class="fa-solid fa-check-circle mr-1"></i>${mon.reportedCount}/${fin.totalParticipants} Lapor
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">
+                      <i class="fa-solid fa-camera mr-1"></i>${(act.photos || []).length} Foto
+                    </span>
+                  </div>
+                  ${monStatusHtml}
                 </div>
               </td>
               <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="openActivityInEditor('${act.id}', 'pengajuan')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white font-semibold text-[11px] transition cursor-pointer">
-                    <i class="fa-solid fa-sliders mr-1"></i>Kelola
+                  <button type="button" onclick="openActivityInEditor('${act.id}', 'pengajuan')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white font-semibold text-[11px] transition cursor-pointer" title="${act.locked ? 'Buka Kunci & Kelola Rangkaian' : 'Kelola Kegiatan'}">
+                    <i class="fa-solid ${act.locked ? 'fa-unlock-keyhole' : 'fa-sliders'} mr-1"></i>Kelola
                   </button>
                   <button type="button" onclick="openActivityInEditor('${act.id}', 'notadinas')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition cursor-pointer" title="Lihat Nota Dinas">
                     <i class="fa-solid fa-file-lines"></i>
@@ -5766,6 +6326,18 @@
 
       document.getElementById('dashboardActivitiesTbody').innerHTML = rowsHtml;
       document.getElementById('dashboardActivityCountBadge').textContent = `${grandActivities} Kegiatan Tercatat`;
+
+      const activeAct = getActiveActivity();
+      const dashMonEl = document.getElementById('dashboardMonitoringPanel');
+      if (dashMonEl && activeAct) {
+        const activeMon = computeActivityMonitoring(activeAct);
+        dashMonEl.innerHTML = renderMonitoringAlertHtml(activeAct, activeMon, {
+          title: `Monitoring Kelengkapan Laporan & Dokumentasi (${activeAct.nomor})`,
+          showShareButtons: true,
+          globalMissingReport: grandMissingReport,
+          globalMissingDocs: grandMissingDocs
+        });
+      }
 
       document.getElementById('dashboardKpiGrid').innerHTML = `
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-navy-100 flex items-start justify-between">
@@ -5816,8 +6388,17 @@
 
     function openActivityInEditor(actId, targetTab) {
       appState.activeActivityId = actId;
+      const targetAct = appState.activities.find(a => a.id === actId);
+      let unlockedNow = false;
+      if (targetTab === 'pengajuan' && targetAct && targetAct.locked) {
+        targetAct.locked = false;
+        unlockedNow = true;
+      }
       saveState();
       switchTab(targetTab);
+      if (unlockedNow) {
+        showToast('Mode Kelola Lembur aktif — kunci rangkaian dibuka untuk penyuntingan.', 'info');
+      }
     }
 
     // ==================== TAB 2: PENGAJUAN & HITUNG BIAYA ====================
@@ -5867,10 +6448,15 @@
 
       renderEmployeeChecklist();
       renderCostCalculationTable();
+      applySuiteLockStateToUi(act);
     }
 
     function updateActivityField(field, value) {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) {
+        renderPengajuan();
+        return;
+      }
       if (!act) return;
       act[field] = value;
       act.customNotaHtml = null;
@@ -5881,6 +6467,10 @@
 
     function handleDateOrDaysChange() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) {
+        renderPengajuan();
+        return;
+      }
       if (!act) return;
       const startVal = document.getElementById('formTanggalMulai').value;
       const daysVal = Math.max(1, parseInt(document.getElementById('formDefaultDays').value, 10) || 1);
@@ -5909,6 +6499,7 @@
 
     function handleTanggalSelesaiChange() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) { renderPengajuan(); return; }
       if (!act) return;
       let endVal = document.getElementById('formTanggalSelesai').value;
       if (act.tanggalMulai && endVal && endVal < act.tanggalMulai) {
@@ -5928,6 +6519,7 @@
 
     function handleTanggalNotaDinasChange() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) { renderPengajuan(); return; }
       if (!act) return;
       const el = document.getElementById('formTanggalNotaDinas');
       let val = el.value;
@@ -5944,6 +6536,7 @@
 
     function handleTanggalLaporanChange() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) { renderPengajuan(); return; }
       if (!act) return;
       const el = document.getElementById('formTanggalLaporan');
       let val = el.value;
@@ -5960,6 +6553,7 @@
 
     function applyDefaultDaysToAll() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) return;
       if (!act) return;
       handleDateOrDaysChange();
       const days = act.defaultDays || 1;
@@ -5979,6 +6573,7 @@
 
     function handleTimeChange() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) { renderPengajuan(); return; }
       if (!act) return;
       const startInput = document.getElementById('formJamMulai');
       const endInput = document.getElementById('formJamSelesai');
@@ -6003,6 +6598,7 @@
     function generateNextNomorSurat(e) {
       if (e) e.preventDefault();
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) return;
       if (!act) return;
       const randomSeq = Math.floor(150 + Math.random() * 140);
       const nextNomor = `${randomSeq}/16110/SS.300/2026`;
@@ -6054,6 +6650,7 @@
 
     function toggleParticipant(empId) {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) { renderEmployeeChecklist(); return; }
       if (!act) return;
       const idx = act.participants.findIndex(p => p.empId === empId);
       if (idx >= 0) {
@@ -6082,6 +6679,7 @@
 
     function selectAllEmployees() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) return;
       if (!act) return;
       const existingMap = new Map(act.participants.map(p => [p.empId, p]));
       const days = act.defaultDays || 1;
@@ -6111,6 +6709,7 @@
 
     function clearAllEmployees() {
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) return;
       if (!act) return;
       act.participants = [];
       act.customNotaHtml = null;
@@ -6157,6 +6756,7 @@
       const file = event.target.files[0];
       if (!file) return;
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) { event.target.value = ''; return; }
       if (!act) return;
 
       const reader = new FileReader();
@@ -6304,6 +6904,11 @@
     function updateParticipantRow(empId, field, value) {
       const act = getActiveActivity();
       if (!act) return;
+      const isOutputOrStatus = field === 'output' || field === 'status';
+      if (!isOutputOrStatus && !guardUnlockedSuite(act)) {
+        renderCostCalculationTable();
+        return;
+      }
       const p = act.participants.find(item => item.empId === empId);
       if (!p) return;
 
@@ -6315,9 +6920,19 @@
       } else if (field === 'hours') {
         p.hours = Math.max(0, Number(value) || 0);
       }
-      act.customNotaHtml = null;
+      if (isOutputOrStatus) {
+        act.customLaporanHtml = null;
+      } else {
+        act.customNotaHtml = null;
+        act.customLaporanHtml = null;
+      }
       saveState();
-      renderCostCalculationTable();
+      if (isOutputOrStatus) {
+        renderKegiatanAndFoto();
+        renderDashboard();
+      } else {
+        renderCostCalculationTable();
+      }
     }
 
     // ==================== TAB 3: NOTA DINAS PERINTAH (WITH BPS LOGO & WORD 2010 LAYOUT) ====================
@@ -6581,12 +7196,14 @@
       const paper = document.getElementById('notaDinasPaper');
       paper.innerHTML = act.customNotaHtml ? act.customNotaHtml : generateNotaDinasHtml(act);
       syncDocEditorToolbar('nota', act);
+      applySuiteLockStateToUi(act);
     }
 
     function toggleDocEditable(docType) {
       const cfg = DOC_CONFIG[docType];
       const paper = document.getElementById(cfg.paperId);
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) return;
       const isCurrentlyEditable = paper.getAttribute('contenteditable') === 'true';
 
       if (!isCurrentlyEditable) {
@@ -6610,6 +7227,7 @@
     function resetDocToForm(docType) {
       const cfg = DOC_CONFIG[docType];
       const act = getActiveActivity();
+      if (!guardUnlockedSuite(act)) return;
       if (!act) return;
       act[cfg.customField] = null;
       const paper = document.getElementById(cfg.paperId);
@@ -7450,7 +8068,29 @@
       const act = getActiveActivity();
       if (!act) return;
       const fin = computeActivityFinancials(act);
+      const mon = computeActivityMonitoring(act, fin);
       const allPhotos = act.photos || [];
+
+      const shareDisplay = document.getElementById('employeeShareUrlDisplay');
+      if (shareDisplay) {
+        shareDisplay.value = getEmployeeInputShareUrl(act.id);
+      }
+      const tab4MonEl = document.getElementById('tab4MonitoringSummary');
+      if (tab4MonEl) {
+        tab4MonEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+              <i class="fa-solid fa-circle-check mr-1"></i>${mon.completeCount}/${mon.totalParticipants} Pegawai Lengkap
+            </span>
+            <span class="px-2.5 py-1 rounded-lg ${mon.missingReportList.length > 0 ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-slate-50 text-slate-600 border-slate-200'} border font-bold">
+              <i class="fa-solid fa-file-circle-xmark mr-1"></i>${mon.missingReportList.length} Belum Ada Laporan
+            </span>
+            <span class="px-2.5 py-1 rounded-lg ${mon.missingDocsList.length > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-600 border-slate-200'} border font-bold">
+              <i class="fa-solid fa-camera-slash mr-1"></i>${mon.missingDocsList.length} Belum Ada Dokumentasi
+            </span>
+          </div>
+        `;
+      }
 
       const listEl = document.getElementById('outputParticipantsList');
       if (fin.rows.length === 0) {
@@ -7481,6 +8121,8 @@
                     <span class="text-xs font-bold text-navy-900">${r.emp.nama}</span>
                     <span class="ml-1.5 px-1.5 py-0.5 rounded bg-navy-100 text-navy-800 text-[10px] font-bold">${r.emp.gol}</span>
                     <span class="ml-1.5 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">${empPhotos.length} Bukti Foto</span>
+                    ${(!r.output || !String(r.output).trim()) ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold">Belum Ada Laporan</span>' : ''}
+                    ${empPhotos.length === 0 ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">Belum Ada Dokumentasi</span>' : ''}
                   </div>
                   <select onchange="updateParticipantRow('${r.empId}', 'status', this.value)" class="rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${r.status === 'Selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
                     <option value="Selesai" ${r.status === 'Selesai' ? 'selected' : ''}>Selesai 100%</option>
@@ -7689,6 +8331,8 @@
       act.customLaporanHtml = null;
       saveState();
       renderKegiatanAndFoto();
+      renderDashboard();
+      if (isEmployeePortalActive()) renderEmployeePortal();
       showToast('Foto dokumentasi dihapus.', 'info');
     }
 
@@ -7864,9 +8508,18 @@
       if (folderLink) {
         folderLink.href = `https://drive.google.com/drive/folders/${appState.integration.driveFolderId}?usp=sharing`;
       }
+      const monEl = document.getElementById('laporanMonitoringPanel');
+      if (monEl) {
+        const mon = computeActivityMonitoring(act);
+        monEl.innerHTML = renderMonitoringAlertHtml(act, mon, {
+          title: `Monitoring Kelengkapan Laporan & Dokumentasi (${act.nomor})`,
+          showShareButtons: true
+        });
+      }
       const paper = document.getElementById('laporanAkhirPaper');
       paper.innerHTML = act.customLaporanHtml ? act.customLaporanHtml : generateLaporanAkhirHtml(act);
       syncDocEditorToolbar('laporan', act);
+      applySuiteLockStateToUi(act);
     }
 
     function exportRekapBiayaExcel() {
@@ -8180,15 +8833,16 @@
       }
     }
 
-    async function syncWithGoogleSheets() {
+    async function syncWithGoogleSheets(options = {}) {
+      const silent = Boolean(options && options.silent);
       if (!isWebAppConfigured()) {
-        openGoogleSetupModal('syncSheets');
+        if (!silent) openGoogleSetupModal('syncSheets');
         return;
       }
 
       const syncText = document.getElementById('headerSyncText');
       if (syncText) syncText.textContent = 'Sheets: Menyinkronkan...';
-      showToast('Menyinkronkan 5 tabel database ke Spreadsheet SIM Lembur...', 'info');
+      if (!silent) showToast('Menyinkronkan database & monitoring ke Spreadsheet SIM Lembur...', 'info');
 
       const activitiesSummary = [];
       const costRows = [];
@@ -8248,18 +8902,23 @@
           saveState();
           updateIntegrationStatusBadge();
           renderMasterSettings();
-          showToast(`Sinkronisasi ke Spreadsheet SIM Lembur (${costRows.length} baris biaya) berhasil!`, 'success');
+          if (!silent) {
+            showToast(`Sinkronisasi ke Spreadsheet SIM Lembur (${costRows.length} baris biaya) berhasil!`, 'success');
+          }
         } else {
           throw new Error((data && data.message) || 'Sinkronisasi gagal');
         }
       } catch (e) {
         updateIntegrationStatusBadge();
-        showToast(`Gagal sinkronisasi Spreadsheet: ${e.message}`, 'error');
+        if (!silent) {
+          showToast(`Gagal sinkronisasi Spreadsheet: ${e.message}`, 'error');
+        }
       }
     }
 
-    async function loadFromGoogleSheets() {
-      showToast('Memuat database dari Google Spreadsheet SIM Lembur...', 'info');
+    async function loadFromGoogleSheets(options = {}) {
+      const silent = Boolean(options && options.silent);
+      if (!silent) showToast('Memuat database dari Google Spreadsheet SIM Lembur...', 'info');
       // 1. Try Apps Script Web App if configured
       if (isWebAppConfigured()) {
         try {
@@ -8269,12 +8928,13 @@
             appState = normalizeState(data.rawState);
             saveState();
             renderAllViews();
-            showToast('Database berhasil dimuat dari Spreadsheet SIM Lembur!', 'success');
-            return;
+            if (isEmployeePortalActive()) renderEmployeePortal();
+            if (!silent) showToast('Database berhasil dimuat dari Spreadsheet SIM Lembur!', 'success');
+            return true;
           }
           if (data && data.status === 'empty') {
-            showToast('Spreadsheet belum berisi Database_JSON. Klik "Sinkron ke Spreadsheet" terlebih dahulu.', 'warning');
-            return;
+            if (!silent) showToast('Spreadsheet belum berisi Database_JSON. Klik "Sinkron ke Spreadsheet" terlebih dahulu.', 'warning');
+            return false;
           }
         } catch (err) {
           console.warn('Web App load failed, mencoba gviz fallback:', err);
@@ -8290,24 +8950,31 @@
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[1]);
           const rows = parsed && parsed.table && parsed.table.rows;
-          if (rows && rows.length > 0 && rows[0].c && rows[0].c[1] && rows[0].c[1].v) {
-            const rawState = JSON.parse(rows[0].c[1].v);
-            appState = normalizeState(rawState);
-            saveState();
-            renderAllViews();
-            showToast('Database berhasil dimuat dari tab Database_JSON Spreadsheet!', 'success');
-            return;
+          if (rows && rows.length > 0) {
+            const joined = rows.map(r => (r.c && r.c[1] && r.c[1].v) ? String(r.c[1].v) : '').join('');
+            if (joined) {
+              const rawState = JSON.parse(joined);
+              appState = normalizeState(rawState);
+              saveState();
+              renderAllViews();
+              if (isEmployeePortalActive()) renderEmployeePortal();
+              if (!silent) showToast('Database berhasil dimuat dari tab Database_JSON Spreadsheet!', 'success');
+              return true;
+            }
           }
         }
       } catch (err) {
         console.warn('gviz fallback gagal:', err);
       }
 
-      if (!isWebAppConfigured()) {
-        openGoogleSetupModal('loadSheets');
-      } else {
-        showToast('Gagal memuat dari Spreadsheet. Pastikan tab Database_JSON sudah pernah disinkronkan.', 'warning');
+      if (!silent) {
+        if (!isWebAppConfigured()) {
+          openGoogleSetupModal('loadSheets');
+        } else {
+          showToast('Gagal memuat dari Spreadsheet. Pastikan tab Database_JSON sudah pernah disinkronkan.', 'warning');
+        }
       }
+      return false;
     }
 
     function exportBackupJSON() {
@@ -8344,6 +9011,340 @@
         event.target.value = '';
       };
       reader.readAsText(file);
+    }
+
+    // ==================== SEPARATE CONNECTED EMPLOYEE INPUT & MONITORING PORTAL ====================
+    function isEmployeePortalActive() {
+      const el = document.getElementById('employeePortalSection');
+      return Boolean(el && !el.classList.contains('hidden'));
+    }
+
+    function getEmployeeInputShareUrl(actId) {
+      const targetActId = actId || (getActiveActivity() ? getActiveActivity().id : '');
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const params = new URLSearchParams();
+      params.set('mode', 'input-pegawai');
+      if (targetActId) params.set('act', targetActId);
+      if (appState.integration && appState.integration.spreadsheetId) {
+        params.set('sheet', appState.integration.spreadsheetId);
+      }
+      if (isWebAppConfigured()) {
+        params.set('webapp', appState.integration.webAppUrl);
+      }
+      return `${base}?${params.toString()}`;
+    }
+
+    function copyEmployeeInputLink(actId) {
+      const url = getEmployeeInputShareUrl(actId);
+      const fallbackCopy = () => {
+        const tmp = document.createElement('textarea');
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Link Portal Input & Monitoring Pegawai berhasil disalin! Bagikan ke pegawai peserta lembur.', 'success');
+        }).catch(() => {
+          fallbackCopy();
+          showToast('Link Portal Pegawai berhasil disalin ke clipboard.', 'success');
+        });
+      } else {
+        fallbackCopy();
+        showToast('Link Portal Pegawai berhasil disalin ke clipboard.', 'success');
+      }
+    }
+
+    function openEmployeeInputPortalTab(actId) {
+      const url = getEmployeeInputShareUrl(actId);
+      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        enterEmployeePortalMode(actId);
+      }
+    }
+
+    function enterEmployeePortalMode(actId) {
+      if (actId && appState.activities.some(a => a.id === actId)) {
+        appState.activeActivityId = actId;
+        saveState();
+      }
+      ['headerRightControls', 'mainNavTabs', 'mobileSyncBadge', 'mainWorkspace'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const badge = document.getElementById('employeePortalHeaderBadge');
+      if (badge) badge.classList.remove('hidden');
+      const portal = document.getElementById('employeePortalSection');
+      if (portal) portal.classList.remove('hidden');
+      renderEmployeePortal();
+    }
+
+    function exitEmployeePortalMode() {
+      try {
+        if (window.history && window.history.replaceState && window.location.protocol !== 'file:') {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+      const headerCtrl = document.getElementById('headerRightControls');
+      if (headerCtrl) headerCtrl.classList.remove('hidden');
+      const navTabs = document.getElementById('mainNavTabs');
+      if (navTabs) navTabs.classList.remove('hidden');
+      const mobSync = document.getElementById('mobileSyncBadge');
+      if (mobSync) mobSync.classList.remove('hidden');
+      const mainWs = document.getElementById('mainWorkspace');
+      if (mainWs) mainWs.classList.remove('hidden');
+
+      const badge = document.getElementById('employeePortalHeaderBadge');
+      if (badge) badge.classList.add('hidden');
+      const portal = document.getElementById('employeePortalSection');
+      if (portal) portal.classList.add('hidden');
+      switchTab('dashboard');
+    }
+
+    function renderEmployeePortal(preserveEmpId) {
+      const act = getActiveActivity();
+      if (!act) return;
+      const mon = computeActivityMonitoring(act);
+
+      document.getElementById('portalActNomorBadge').textContent = `Kegiatan: ${act.nomor}`;
+      document.getElementById('portalActPerihal').textContent = act.perihal || '-';
+      document.getElementById('portalActSchedule').textContent =
+        `Jadwal Lembur: ${formatDateRangeShort(act.tanggalMulai, act.tanggalSelesai)} (${act.jamMulai}–${act.jamSelesai} WIB) • ${mon.totalParticipants} Pegawai Peserta`;
+
+      const noticeEl = document.getElementById('portalSyncStatusNotice');
+      if (noticeEl) {
+        if (isWebAppConfigured()) {
+          noticeEl.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-600 mr-1.5"></i>Terhubung langsung ke Google Sheets &amp; Apps Script. Setiap input pegawai otomatis masuk ke Laporan Akhir &amp; Monitoring Spreadsheet.`;
+          noticeEl.className = 'text-[11px] rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium';
+        } else {
+          noticeEl.innerHTML = `<i class="fa-solid fa-circle-info text-sky-600 mr-1.5"></i>Terhubung secara lokal (perangkat/browser ini). Untuk sinkronisasi lintas HP/komputer pegawai secara real-time, pastikan URL Web App Apps Script sudah diatur oleh Admin.`;
+          noticeEl.className = 'text-[11px] rounded-xl px-3 py-2 bg-sky-50 border border-sky-200 text-sky-900 font-medium';
+        }
+      }
+
+      const sel = document.getElementById('portalEmpSelect');
+      if (sel) {
+        const currentSelected = preserveEmpId || sel.value;
+        sel.innerHTML = mon.rows
+          .map(r => {
+            const flag = r.isComplete ? '✓ Lengkap' : (r.missingFlags.join(' & '));
+            return `<option value="${r.empId}">${r.emp.nama} (${r.emp.gol}) — ${flag}</option>`;
+          })
+          .join('');
+        if (currentSelected && mon.rows.some(r => r.empId === currentSelected)) {
+          sel.value = currentSelected;
+        }
+        onPortalEmployeeChange();
+      }
+
+      const monBadge = document.getElementById('portalMonitoringBadge');
+      if (monBadge) {
+        monBadge.innerHTML = mon.isAllComplete
+          ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check mr-1"></i>Lengkap (${mon.completeCount}/${mon.totalParticipants})</span>`
+          : `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${mon.missingAnyList.length} Pegawai Belum Lengkap</span>`;
+      }
+
+      const summaryEl = document.getElementById('portalMonitoringSummary');
+      if (summaryEl) {
+        summaryEl.innerHTML = renderMonitoringAlertHtml(act, mon, {
+          title: `Status Kelengkapan Tim (${act.nomor})`,
+          showShareButtons: false
+        });
+      }
+
+      const tbody = document.getElementById('portalMonitoringTbody');
+      if (tbody) {
+        tbody.innerHTML = mon.rows
+          .map((r, idx) => {
+            const reportBadge = r.hasOutput
+              ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><i class="fa-solid fa-check"></i>Sudah Lapor</span>'
+              : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold"><i class="fa-solid fa-xmark"></i>Belum Ada Laporan</span>';
+            const docsBadge = r.hasDocs
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold"><i class="fa-solid fa-camera"></i>${r.empPhotos.length} Foto</span>`
+              : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold"><i class="fa-solid fa-camera-slash"></i>Belum Ada Dokumentasi</span>';
+            return `
+              <tr class="${!r.isComplete ? 'bg-rose-50/25' : ''} hover:bg-slate-50 transition">
+                <td class="py-2.5 px-3 font-semibold text-slate-500">${idx + 1}</td>
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-navy-900">${r.emp.nama}</div>
+                  <div class="text-[10px] text-slate-500">${r.emp.gol} • ${r.status}</div>
+                </td>
+                <td class="py-2.5 px-3 text-center">${reportBadge}</td>
+                <td class="py-2.5 px-3 text-center">${docsBadge}</td>
+                <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-xs">${r.hasOutput ? r.output : '<span class="italic text-rose-600">Belum diisi</span>'}</td>
+                <td class="py-2.5 px-3 text-right">
+                  <button type="button" onclick="selectPortalEmployeeAndFocus('${r.empId}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[10px] font-bold transition cursor-pointer">
+                    Input / Update
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function selectPortalEmployeeAndFocus(empId) {
+      const sel = document.getElementById('portalEmpSelect');
+      if (sel) {
+        sel.value = empId;
+        onPortalEmployeeChange();
+        sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function onPortalEmployeeChange() {
+      const act = getActiveActivity();
+      const sel = document.getElementById('portalEmpSelect');
+      if (!act || !sel) return;
+      const empId = sel.value;
+      const part = (act.participants || []).find(p => p.empId === empId);
+      const taskEl = document.getElementById('portalEmpTaskInfo');
+      const statusEl = document.getElementById('portalEmpStatusSelect');
+      const outputEl = document.getElementById('portalEmpOutputInput');
+      const listEl = document.getElementById('portalEmpPhotoList');
+
+      if (taskEl) taskEl.textContent = part ? (part.task || '-') : '-';
+      if (statusEl) statusEl.value = (part && part.status === 'Selesai') ? 'Selesai' : 'Dalam Proses';
+      if (outputEl) outputEl.value = part ? (part.output || '') : '';
+
+      const emp = getEmployeeById(empId);
+      const empPhotos = (act.photos || []).filter(ph => ph.empId === empId || (emp && ph.pegawaiName === emp.nama));
+      if (listEl) {
+        if (empPhotos.length === 0) {
+          listEl.innerHTML = `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-semibold"><i class="fa-solid fa-camera-slash mr-1.5"></i>Belum ada dokumentasi foto/screenshot tersimpan untuk pegawai ini.</div>`;
+        } else {
+          listEl.innerHTML = `
+            <div class="text-[11px] font-bold text-navy-900">Dokumentasi Tersimpan (${empPhotos.length} File):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${empPhotos.map(ph => `
+                <div class="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-100">
+                  <img src="${ph.url}" alt="${ph.caption || 'Foto'}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
+                  <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
+                  <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+    }
+
+    async function refreshPortalFromSheets(options = {}) {
+      const activeId = appState.activeActivityId;
+      const loaded = await loadFromGoogleSheets(options);
+      if (loaded && activeId && appState.activities.some(a => a.id === activeId)) {
+        appState.activeActivityId = activeId;
+        saveState();
+      }
+      renderEmployeePortal();
+    }
+
+    async function submitEmployeePortalForm() {
+      const act = getActiveActivity();
+      const sel = document.getElementById('portalEmpSelect');
+      if (!act || !sel || !sel.value) return;
+
+      const empId = sel.value;
+      const emp = getEmployeeById(empId);
+      const part = (act.participants || []).find(p => p.empId === empId);
+      if (!part) return;
+
+      const outputVal = (document.getElementById('portalEmpOutputInput').value || '').trim();
+      const statusVal = document.getElementById('portalEmpStatusSelect').value || 'Dalam Proses';
+      const category = document.getElementById('portalPhotoCategorySelect').value || 'Foto Kegiatan';
+      const customCaption = (document.getElementById('portalPhotoCaptionInput').value || '').trim();
+      const filesInput = document.getElementById('portalPhotoFilesInput');
+      const files = Array.from((filesInput && filesInput.files) || []);
+
+      if (!outputVal && files.length === 0) {
+        showToast('Isi laporan capaian output atau pilih foto dokumentasi terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('portalSubmitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+      }
+
+      try {
+        part.output = outputVal;
+        part.status = outputVal ? statusVal : part.status;
+
+        const now = new Date();
+        const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+        const pegawaiName = emp ? emp.nama : 'Pegawai';
+        const newPhotos = [];
+
+        if (!Array.isArray(act.photos)) act.photos = [];
+        for (let i = 0; i < files.length; i++) {
+          const dataUrl = await compressImageFileToDataUrl(files[i]);
+          if (!dataUrl) continue;
+          const photoObj = {
+            id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
+            empId,
+            url: dataUrl,
+            pegawaiName,
+            category,
+            caption: customCaption || (outputVal ? `${category}: ${outputVal}` : `${category} pelaksanaan lembur oleh ${pegawaiName}`),
+            timestamp
+          };
+          act.photos.push(photoObj);
+          newPhotos.push(photoObj);
+        }
+
+        act.customLaporanHtml = null;
+        if (filesInput) filesInput.value = '';
+        const capInput = document.getElementById('portalPhotoCaptionInput');
+        if (capInput) capInput.value = '';
+
+        saveState();
+        renderAllViews();
+        renderEmployeePortal(empId);
+
+        if (isWebAppConfigured()) {
+          showToast('Menyimpan ke Google Sheets & Monitoring Pegawai...', 'info');
+          const resp = await fetch(appState.integration.webAppUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'submitEmployeeProgress',
+              spreadsheetId: appState.integration.spreadsheetId,
+              activityId: act.id,
+              empId,
+              output: part.output,
+              status: part.status,
+              newPhotos
+            })
+          });
+          const data = await resp.json();
+          if (data && data.status === 'success' && data.rawState) {
+            appState = normalizeState(data.rawState);
+            appState.activeActivityId = act.id;
+            saveState();
+            renderAllViews();
+            renderEmployeePortal(empId);
+            showToast(`Laporan & dokumentasi ${pegawaiName} berhasil disimpan ke Spreadsheet!`, 'success');
+          } else {
+            throw new Error((data && data.message) || 'Gagal simpan cloud');
+          }
+        } else {
+          showToast(`Laporan & dokumentasi ${pegawaiName} berhasil disimpan lokal!`, 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`Tersimpan lokal, namun gagal sinkron Spreadsheet: ${err.message}`, 'warning');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+        }
+      }
     }
 
     // ==================== MASTER RENDER ORCHESTRATOR & GLOBAL BINDINGS ====================
@@ -8415,7 +9416,17 @@
       saveEmployeeRecord,
       deleteEmployeeRecord,
       updateIntegrationField,
-      copyAppsScriptCode
+      copyAppsScriptCode,
+      saveAndLockActivitySuite,
+      getEmployeeInputShareUrl,
+      copyEmployeeInputLink,
+      openEmployeeInputPortalTab,
+      enterEmployeePortalMode,
+      exitEmployeePortalMode,
+      onPortalEmployeeChange,
+      selectPortalEmployeeAndFocus,
+      submitEmployeePortalForm,
+      refreshPortalFromSheets
     });
 
     function initApp() {
@@ -8429,6 +9440,33 @@
             closeConfirmModal();
           });
         }
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get('mode');
+        const sheetParam = params.get('sheet');
+        const webappParam = params.get('webapp');
+        const actParam = params.get('act');
+
+        if (sheetParam) {
+          appState.integration.spreadsheetId = extractGoogleIdFromInput(sheetParam, 'sheet') || appState.integration.spreadsheetId;
+        }
+        if (webappParam) {
+          appState.integration.webAppUrl = webappParam.trim();
+        }
+        if (actParam && appState.activities.some(a => a.id === actParam)) {
+          appState.activeActivityId = actParam;
+        }
+        if (sheetParam || webappParam || actParam) {
+          saveState();
+        }
+
+        if (mode === 'input-pegawai') {
+          enterEmployeePortalMode(actParam);
+          if (isWebAppConfigured() || appState.integration.spreadsheetId) {
+            refreshPortalFromSheets({ silent: true });
+          }
+          return;
+        }
+
         switchTab(appState.activeTab || 'dashboard');
       } catch (err) {
         console.error('Error inisialisasi SIM-LEMBUR:', err);
