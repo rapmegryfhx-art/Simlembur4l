@@ -3264,7 +3264,6 @@
                   <label for="photoPegawaiSelect" class="block font-semibold text-navy-900 mb-1">Pegawai / Tim</label>
                   <select id="photoPegawaiSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500">
         <option value="ALL">Tim Kerja Keseluruhan (21 Pegawai)</option>
-        <option value="emp-01">Ir. Lasdiarso, M.M. (IV/b)</option><option value="emp-22">Megry Fatra Humbara, S.ST, M.M. (IV/a)</option><option value="emp-02">Fenny Septiyasa, SST (III/c)</option><option value="emp-03">Elina Mayasari, S.Tr.Stat. (III/b)</option><option value="emp-06">Teresia Naomi Anastasia, S.Tr.Stat. (III/b)</option><option value="emp-05">Wisnu Adi Kusuma, S.Tr.Stat. (III/b)</option><option value="emp-04">Zullyana Cempaka Shelnovta Zulkarnain, S.Tr.Stat. (III/b)</option><option value="emp-12">Alya Safadella Putri Akca, S.Tr.Stat. (III/a)</option><option value="emp-11">Ayu Wulandari, S.Stat. (III/a)</option><option value="emp-08">Azzam Majdi Asysyahida, S.Tr.Stat. (III/a)</option><option value="emp-09">Banles Hamka, S.IP (III/a)</option><option value="emp-10">Levina Bernika, S.Tr.Stat. (III/a)</option><option value="emp-13">M. Rijalus Sholihin, S.Tr.Stat. (III/a)</option><option value="emp-07">Zakiah Rahmah, S.Tr.Stat. (III/a)</option><option value="emp-18">Anita Mira, S. Kom (IX)</option><option value="emp-15">Bambang, A.Md (II/d)</option><option value="emp-14">Veronyca Benedikta Samosir, A.Md (II/d)</option><option value="emp-21">Ade Octarina Pakpahan, A.Md.Stat. (II/c)</option><option value="emp-24">Muhammad Husein Ilham, A.Md. (II/c)</option><option value="emp-16">Intan Purnama Indah, A.Md (VII)</option><option value="emp-25">Eko Herdianto (V)</option>
       </select>
                 </div>
                 <div>
@@ -3274,6 +3273,13 @@
                     <option value="Screenshot Hasil">Screenshot Hasil</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label for="photoDateSelect" class="block font-semibold text-navy-900 mb-1">Tanggal Kegiatan / Foto</label>
+                <select id="photoDateSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500">
+                  <option value="">Umum / Semua Tanggal</option>
+                </select>
               </div>
 
               <div>
@@ -5000,11 +5006,15 @@
         <div id="portalDailyAttendanceContainer" class="space-y-2"></div>
 
         <div>
-          <label for="portalEmpOutputInput" class="block text-xs font-bold text-navy-900 mb-1">Laporan Capaian / Output Hasil Kerja</label>
-          <textarea id="portalEmpOutputInput" rows="3" placeholder="Contoh: Terselesaikannya verifikasi 120 dokumen SE 2026 dengan status bersih anomali (0 error)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 bg-white"></textarea>
+          <label for="portalEmpOutputInput" class="block text-xs font-bold text-navy-900 mb-1">Ringkasan Capaian / Output Hasil Kerja Keseluruhan <span class="font-normal text-slate-500">(otomatis tergabung dari hasil per tanggal, atau edit langsung)</span></label>
+          <textarea id="portalEmpOutputInput" rows="2" placeholder="Contoh: Terselesaikannya verifikasi 120 dokumen SE 2026 dengan status bersih anomali (0 error)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 bg-white"></textarea>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end p-4 rounded-xl bg-blue-50/50 border border-blue-200/80">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end p-4 rounded-xl bg-blue-50/50 border border-blue-200/80">
+          <div>
+            <label for="portalPhotoDateSelect" class="block text-xs font-bold text-navy-900 mb-1">Tanggal Foto / Hasil</label>
+            <select id="portalPhotoDateSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"></select>
+          </div>
           <div>
             <label for="portalPhotoCategorySelect" class="block text-xs font-bold text-navy-900 mb-1">Kategori Dokumentasi</label>
             <select id="portalPhotoCategorySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
@@ -5017,7 +5027,7 @@
             <input type="text" id="portalPhotoCaptionInput" placeholder="Kosongkan untuk keterangan otomatis" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
           </div>
           <div>
-            <label for="portalPhotoFilesInput" class="block text-xs font-bold text-navy-900 mb-1">Pilih Foto / Screenshot (Bisa Multi-File)</label>
+            <label for="portalPhotoFilesInput" class="block text-xs font-bold text-navy-900 mb-1">Pilih Foto Tambahan (Multi-File)</label>
             <input type="file" id="portalPhotoFilesInput" accept="image/*" multiple class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
           </div>
         </div>
@@ -5270,8 +5280,9 @@
       '    const ext = mimeType.indexOf("png") !== -1 ? "png" : "jpg";',
       '    const safeNomor = String(nomorSurat || "Lembur").replace(/[^a-zA-Z0-9_-]+/g, "_");',
       '    const safeName = String(photoObj.pegawaiName || photoObj.empId || "Pegawai").replace(/[^a-zA-Z0-9_-]+/g, "_");',
+      '    const safeDate = photoObj.date ? String(photoObj.date).replace(/[^0-9-]+/g, "") : "";',
       '    const safeCat = String(photoObj.category || "Foto").replace(/[^a-zA-Z0-9_-]+/g, "_");',
-      '    const fileName = safeNomor + "_" + safeName + "_" + safeCat + "_" + photoObj.id + "." + ext;',
+      '    const fileName = safeNomor + "_" + safeName + "_" + (safeDate ? "tgl_" + safeDate + "_" : "") + safeCat + "_" + photoObj.id + "." + ext;',
       '    const folder = DriveApp.getFolderById(photoFolderId || PHOTO_FOLDER_ID);',
       '    const blob = Utilities.newBlob(Utilities.base64Decode(parts[1]), mimeType, fileName);',
       '    const file = folder.createFile(blob);',
@@ -5379,6 +5390,8 @@
       '        continue;',
       '      }',
       '      const category = fname.indexOf("_Screenshot_Hasil_") !== -1 ? "Screenshot Hasil" : "Foto Kegiatan";',
+      '      const dateMatch = fname.match(/_tgl_(\\d{4}-\\d{2}-\\d{2})_/);',
+      '      const photoDate = dateMatch ? dateMatch[1] : "";',
       '      const pegawaiName = matchedEmp ? matchedEmp.nama : "Tim Kerja Keseluruhan";',
       '      const empId = matchedEmp ? matchedEmp.id : "ALL";',
       '      const part = matchedEmp ? (act.participants || []).find(function (p) { return p.empId === matchedEmp.id; }) : null;',
@@ -5388,6 +5401,7 @@
       '      act.photos.push({',
       '        id: photoId,',
       '        empId: empId,',
+      '        date: photoDate,',
       '        url: thumbUrl,',
       '        driveFileId: fid,',
       '        driveUrl: fileUrl,',
@@ -5423,10 +5437,10 @@
       'function writePhotoSheet_(ss, rawStateObj) {',
       '  let sPh = ss.getSheetByName("Foto_Pegawai") || ss.insertSheet("Foto_Pegawai");',
       '  sPh.clear();',
-      '  sPh.appendRow(["Nomor Nota Dinas", "ID Foto", "Nama Pegawai", "Kategori", "Keterangan", "Waktu", "Link Foto Google Drive"]);',
+      '  sPh.appendRow(["Nomor Nota Dinas", "Tanggal Kegiatan", "ID Foto", "Nama Pegawai", "Kategori", "Keterangan", "Waktu", "Link Foto Google Drive"]);',
       '  ((rawStateObj && rawStateObj.activities) || []).forEach(function (act) {',
       '    (act.photos || []).forEach(function (ph) {',
-      '      sPh.appendRow([act.nomor || "", ph.id || "", ph.pegawaiName || ph.empId || "", ph.category || "", ph.caption || "", ph.timestamp || "", ph.driveUrl || ph.url || ""]);',
+      '      sPh.appendRow([act.nomor || "", ph.date || "", ph.id || "", ph.pegawaiName || ph.empId || "", ph.category || "", ph.caption || "", ph.timestamp || "", ph.driveUrl || ph.url || ""]);',
       '    });',
       '  });',
       '}',
@@ -6223,14 +6237,15 @@
         return dates.map(date => {
           const existing = logMap.get(date);
           if (!existing) {
-            return { date, hadir: false, jamDatang: '', jamPulang: '' };
+            return { date, hadir: false, jamDatang: '', jamPulang: '', output: '' };
           }
           const hadir = Boolean(existing.hadir);
           return {
             date,
             hadir,
             jamDatang: hadir ? normalizeTime24(existing.jamDatang, defStart) : normalizeOptionalTime24(existing.jamDatang, ''),
-            jamPulang: hadir ? normalizeTime24(existing.jamPulang, defEnd) : normalizeOptionalTime24(existing.jamPulang, '')
+            jamPulang: hadir ? normalizeTime24(existing.jamPulang, defEnd) : normalizeOptionalTime24(existing.jamPulang, ''),
+            output: String(existing.output || '')
           };
         });
       }
@@ -6242,18 +6257,21 @@
           date,
           hadir: active,
           jamDatang: active ? defStart : '',
-          jamPulang: active ? defEnd : ''
+          jamPulang: active ? defEnd : '',
+          output: ''
         };
       });
     }
 
     function computeDailyLogMetrics(log, rates) {
+      const dateOutput = String((log && log.output) || '');
       if (!log || !log.hadir || !log.jamDatang || !log.jamPulang) {
         return {
           date: log ? log.date : '',
           hadir: false,
           jamDatang: (log && log.jamDatang) || '',
           jamPulang: (log && log.jamPulang) || '',
+          output: dateOutput,
           realHours: 0,
           paidHours: 0,
           uangLembur: 0,
@@ -6280,6 +6298,7 @@
         hadir: paidHours > 0,
         jamDatang: start,
         jamPulang: end,
+        output: dateOutput,
         realHours,
         paidHours,
         uangLembur,
@@ -6301,7 +6320,8 @@
           date,
           hadir: active,
           jamDatang: active ? ((old && old.jamDatang) || defStart) : '',
-          jamPulang: active ? ((old && old.jamPulang) || defEnd) : ''
+          jamPulang: active ? ((old && old.jamPulang) || defEnd) : '',
+          output: (old && old.output) || ''
         };
       });
       const attended = p.dailyLogs.filter(l => l.hadir).map(l => l.date);
@@ -6322,59 +6342,114 @@
       return attended.map(d => formatDateShort(d.date).replace(/ \d{4}$/, '')).join(', ') + ' ' + attended[0].date.slice(0, 4);
     }
 
+    function escapeAttr(val) {
+      return String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function syncParticipantSummaryOutput(p, metrics) {
+      if (!p) return;
+      const list = Array.isArray(metrics) ? metrics : (p.dailyLogs || []);
+      const filled = list.filter(m => m && m.output && String(m.output).trim());
+      if (filled.length === 0) return;
+      if (list.length <= 1 && filled.length === 1) {
+        p.output = String(filled[0].output).trim();
+      } else {
+        p.output = filled.map(m => `[${formatDateShort(m.date)}] ${String(m.output).trim()}`).join(' | ');
+      }
+    }
+
     function renderDailyAttendanceEditorHtml(empId, act, rowFinancials, context = 'admin') {
       const r = rowFinancials;
-      const daily = r.dailyBreakdown || [];
-      const rowsHtml = daily.map(d => {
+      const daily = r ? (r.dailyBreakdown || []) : [];
+      const empPhotosAll = (act && act.photos ? act.photos : []).filter(
+        ph => ph.empId === empId || (r && r.emp && ph.pegawaiName === r.emp.nama)
+      );
+
+      const dateCardsHtml = daily.map((d, idx) => {
         const dateLabel = `${getDayNameIndo(d.date)}, ${formatDateShort(d.date)}`;
         const isDisabled = !d.hadir;
+        const datePhotos = empPhotosAll.filter(ph => ph.date === d.date);
+        const dateThumbsHtml = datePhotos.length === 0
+          ? `<span class="text-[10px] text-slate-400 italic">Belum ada foto/screenshot pada ${formatDateShort(d.date)}.</span>`
+          : `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1.5">
+              ${datePhotos.map(ph => `
+                <div class="relative rounded-lg border border-slate-200 overflow-hidden bg-slate-100">
+                  <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${escapeAttr(ph.caption || 'Foto')}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-16 object-cover" />
+                  <span class="absolute bottom-1 left-1 px-1 py-0.2 rounded bg-navy-900/85 text-white text-[8.5px] font-semibold">${ph.category || 'Foto'}</span>
+                  ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File di Google Drive" class="absolute top-1 left-1 px-1 py-0.2 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[8.5px] font-bold shadow"><i class="fa-brands fa-google-drive"></i></a>` : ''}
+                  <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-5 h-5 rounded bg-rose-600/90 hover:bg-rose-600 text-white text-[9px] flex items-center justify-center shadow cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>`;
+
         return `
-          <tr class="${d.hadir ? 'bg-white' : 'bg-slate-50 text-slate-400'} border-b border-slate-200/80 last:border-b-0">
-            <td class="py-1.5 px-2 text-center">
-              <input type="checkbox" ${d.hadir ? 'checked' : ''} onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'hadir', this.checked, '${context}')" class="w-3.5 h-3.5 rounded text-blue-600 cursor-pointer" title="Centang jika lembur pada tanggal ini" />
-            </td>
-            <td class="py-1.5 px-2 font-semibold text-[11px] text-navy-900 whitespace-nowrap">${dateLabel}</td>
-            <td class="py-1.5 px-2">
-              <input type="text" value="${d.jamDatang || ''}" ${isDisabled ? 'disabled' : ''} placeholder="08:00" maxlength="5" onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'jamDatang', this.value, '${context}')" class="w-16 rounded-lg border border-slate-300 px-1.5 py-1 text-center text-[11px] font-mono ${isDisabled ? 'bg-slate-100 opacity-50' : 'bg-white text-navy-900 font-bold'}" />
-            </td>
-            <td class="py-1.5 px-2">
-              <input type="text" value="${d.jamPulang || ''}" ${isDisabled ? 'disabled' : ''} placeholder="16:00" maxlength="5" onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'jamPulang', this.value, '${context}')" class="w-16 rounded-lg border border-slate-300 px-1.5 py-1 text-center text-[11px] font-mono ${isDisabled ? 'bg-slate-100 opacity-50' : 'bg-white text-navy-900 font-bold'}" />
-            </td>
-            <td class="py-1.5 px-2 text-center text-[11px] whitespace-nowrap">
-              ${d.hadir ? `<span class="font-semibold text-slate-700">${d.realHours}j</span> &rarr; <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">${d.paidHours}j</span>` : '<span class="italic text-[10px]">Tidak Hadir</span>'}
-            </td>
-            <td class="py-1.5 px-2 text-right text-[11px] whitespace-nowrap">
-              ${d.hadir ? `<div class="font-bold text-emerald-700">${formatRupiah(d.totalBruto)}</div><div class="text-[9px] text-slate-500">Lbr ${formatRupiah(d.uangLembur)} + Mkn ${formatRupiah(d.uangMakan)}</div>` : '<span class="text-[10px]">Rp 0</span>'}
-            </td>
-          </tr>
+          <div class="rounded-xl border ${d.hadir ? 'border-slate-200 bg-white' : 'border-slate-200/70 bg-slate-50/80 opacity-85'} overflow-hidden">
+            <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 ${d.hadir ? 'bg-slate-50/60' : 'bg-slate-100/60'}">
+              <div class="flex items-center gap-2">
+                <input type="checkbox" ${d.hadir ? 'checked' : ''} onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'hadir', this.checked, '${context}')" class="w-3.5 h-3.5 rounded text-blue-600 cursor-pointer" title="Centang jika lembur pada tanggal ini" />
+                <span class="text-[11px] font-bold text-navy-900">Hari ${idx + 1}: ${dateLabel}</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[9.5px] font-bold ${datePhotos.length > 0 ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-slate-100 text-slate-500'}">${datePhotos.length} Foto</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
+                  <span>Datang</span>
+                  <input type="text" value="${d.jamDatang || ''}" ${isDisabled ? 'disabled' : ''} placeholder="08:00" maxlength="5" onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'jamDatang', this.value, '${context}')" class="w-14 rounded-lg border border-slate-300 px-1.5 py-0.5 text-center text-[11px] font-mono ${isDisabled ? 'bg-slate-100 opacity-50' : 'bg-white text-navy-900 font-bold'}" />
+                </label>
+                <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
+                  <span>Pulang</span>
+                  <input type="text" value="${d.jamPulang || ''}" ${isDisabled ? 'disabled' : ''} placeholder="16:00" maxlength="5" onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'jamPulang', this.value, '${context}')" class="w-14 rounded-lg border border-slate-300 px-1.5 py-0.5 text-center text-[11px] font-mono ${isDisabled ? 'bg-slate-100 opacity-50' : 'bg-white text-navy-900 font-bold'}" />
+                </label>
+                <div class="whitespace-nowrap">
+                  ${d.hadir ? `<span class="font-semibold text-slate-600">${d.realHours}j</span> &rarr; <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">${d.paidHours}j</span>` : '<span class="italic text-[10px] text-rose-600 font-semibold">Tidak Hadir</span>'}
+                </div>
+                <div class="text-right whitespace-nowrap">
+                  ${d.hadir ? `<span class="font-bold text-emerald-700">${formatRupiah(d.totalBruto)}</span> <span class="text-[9.5px] text-slate-500">(Lbr ${formatRupiah(d.uangLembur)} + Mkn ${formatRupiah(d.uangMakan)})</span>` : '<span class="text-[10px] text-slate-400">Rp 0</span>'}
+                </div>
+              </div>
+            </div>
+
+            <div class="p-2.5 space-y-2">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                <div class="lg:col-span-7">
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Hasil / Capaian Kerja (${formatDateShort(d.date)}):</label>
+                  <input type="text" value="${escapeAttr(d.output || '')}" ${isDisabled ? 'disabled' : ''} onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'output', this.value, '${context}')" placeholder="${isDisabled ? 'Centang Hadir untuk mengisi hasil kerja...' : `Tuliskan capaian/hasil lembur tanggal ${formatDateShort(d.date)}...`}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] focus:ring-2 focus:ring-blue-500 ${isDisabled ? 'bg-slate-100 text-slate-400' : 'bg-white text-slate-800'}" />
+                </div>
+                <div class="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-1.5 pt-1 lg:pt-3.5">
+                  <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isDisabled ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-2xs'} text-[10.5px] font-semibold transition">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>+ Foto (${formatDateShort(d.date).replace(/ \d{4}$/, '')})</span>
+                    <input type="file" accept="image/*" multiple ${isDisabled ? 'disabled' : ''} onchange="handleEmployeeMultiPhotoUpload(event, '${empId}', 'Foto Kegiatan', '${d.date}', '${context}')" class="hidden" />
+                  </label>
+                  <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isDisabled ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-2xs'} text-[10.5px] font-semibold transition">
+                    <i class="fa-solid fa-desktop"></i>
+                    <span>+ Screenshot (${formatDateShort(d.date).replace(/ \d{4}$/, '')})</span>
+                    <input type="file" accept="image/*" multiple ${isDisabled ? 'disabled' : ''} onchange="handleEmployeeMultiPhotoUpload(event, '${empId}', 'Screenshot Hasil', '${d.date}', '${context}')" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              ${dateThumbsHtml}
+            </div>
+          </div>
         `;
       }).join('');
 
       return `
-        <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2">
+        <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-navy-900">
-              <i class="fa-regular fa-clock text-blue-600 mr-1"></i>Jam Datang &amp; Jam Pulang Per Tanggal <span class="text-slate-500 font-normal">(Maks. 8 jam/hari; kurang dari 8 jam dihitung riil)</span>
+              <i class="fa-regular fa-clock text-blue-600 mr-1"></i>Presensi Jam Hadir, Capaian Hasil &amp; Upload Foto Per Tanggal <span class="text-slate-500 font-normal">(Maks. 8 jam/hari; kurang dari 8 jam dihitung riil)</span>
             </span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
               Total: ${r.days} Hari (${r.hours} Jam) • Upah: ${formatRupiah(r.uangLembur)} + Makan: ${formatRupiah(r.uangMakan)}
             </span>
           </div>
-          <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-[10px] font-bold text-slate-600 border-b border-slate-200">
-                  <th class="py-1.5 px-2 text-center w-10">Hadir</th>
-                  <th class="py-1.5 px-2">Tanggal</th>
-                  <th class="py-1.5 px-2 text-center">Jam Datang</th>
-                  <th class="py-1.5 px-2 text-center">Jam Pulang</th>
-                  <th class="py-1.5 px-2 text-center">Riil &rarr; Maks 8j</th>
-                  <th class="py-1.5 px-2 text-right">Upah + Makan/Hr</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
+          <div class="space-y-2">${dateCardsHtml}</div>
         </div>
       `;
     }
@@ -6404,6 +6479,8 @@
       } else if (field === 'jamPulang') {
         target.jamPulang = normalizeTime24(value, target.jamPulang || defEnd);
         target.hadir = true;
+      } else if (field === 'output') {
+        target.output = String(value || '');
       }
 
       p.dailyLogs = currentLogs;
@@ -6414,6 +6491,7 @@
       p.days = metrics.filter(m => m.paidHours > 0).length;
       p.hours = Math.round(metrics.reduce((s, m) => s + m.paidHours, 0) * 100) / 100;
       p.dateRange = formatAttendedDatesText(metrics, p.dateRange);
+      syncParticipantSummaryOutput(p, metrics);
       act.customNotaHtml = null;
       act.customLaporanHtml = null;
 
@@ -6421,12 +6499,13 @@
       renderCostCalculationTable();
       renderDashboard();
       if (context === 'portal' || isEmployeePortalActive()) {
-        onPortalEmployeeChange();
+        renderEmployeePortal(empId);
       } else {
         renderKegiatanAndFoto();
         renderLaporanAkhir();
         if (isWebAppConfigured()) {
           pushEmployeeProgressToCloud(act, empId, {
+            output: p.output,
             dailyLogs: p.dailyLogs,
             days: p.days,
             hours: p.hours,
@@ -9018,18 +9097,20 @@
       }
 
       const listEl = document.getElementById('outputParticipantsList');
+      const actDates = getActivityDateList(act);
       if (fin.rows.length === 0) {
         listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Belum ada peserta pada kegiatan ini.</div>`;
       } else {
         listEl.innerHTML = fin.rows
           .map((r, idx) => {
             const empPhotos = allPhotos.filter(ph => ph.empId === r.empId || ph.pegawaiName === r.emp.nama);
-            const thumbsHtml = empPhotos.length === 0
-              ? `<span class="text-[11px] text-slate-400 italic">Belum ada foto / screenshot diunggah untuk pegawai ini.</span>`
+            const untaggedPhotos = empPhotos.filter(ph => !ph.date || !actDates.includes(ph.date));
+            const untaggedThumbsHtml = untaggedPhotos.length === 0
+              ? `<span class="text-[11px] text-slate-400 italic">${empPhotos.length > 0 ? 'Seluruh dokumentasi sudah dikelompokkan pada masing-masing tanggal di atas.' : 'Belum ada foto / screenshot umum diunggah.'}</span>`
               : `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
-                  ${empPhotos.map(ph => `
+                  ${untaggedPhotos.map(ph => `
                     <div class="relative group rounded-lg border border-slate-200 overflow-hidden bg-slate-100">
-                      <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-20 object-cover" />
+                      <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${escapeAttr(ph.caption)}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-20 object-cover" />
                       <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
                       ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File Asli di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
                       <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
@@ -9060,38 +9141,46 @@
                   <strong>Tugas:</strong> ${r.task}
                 </div>
 
-                <div>
-                  <label class="block text-[10px] font-semibold text-slate-600 mb-1">Capaian / Output Hasil Kerja:</label>
-                  <input type="text" value="${r.output || ''}" onchange="updateParticipantRow('${r.empId}', 'output', this.value)" placeholder="Tuliskan hasil/output konkret yang dicapai..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 bg-white" />
-                </div>
-
                 ${renderDailyAttendanceEditorHtml(r.empId, act, r, 'admin')}
 
-                <!-- Per-Employee Multi-Photo & Screenshot Uploader -->
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-1">Ringkasan Capaian / Output Hasil Kerja Keseluruhan <span class="font-normal text-slate-400">(otomatis dari hasil per tanggal atau edit manual)</span>:</label>
+                  <input type="text" value="${escapeAttr(r.output || '')}" onchange="updateParticipantRow('${r.empId}', 'output', this.value)" placeholder="Tuliskan hasil/output konkret yang dicapai..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 bg-white" />
+                </div>
+
+                <!-- General / Untagged Multi-Photo Fallback -->
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-bold text-navy-800">
-                      <i class="fa-solid fa-images text-blue-600 mr-1"></i>Dokumentasi Foto Kegiatan &amp; Screenshot Hasil:
+                      <i class="fa-solid fa-images text-blue-600 mr-1"></i>Dokumentasi Umum / Tanpa Tanggal:
                     </span>
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">
+                      <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">
                         <i class="fa-solid fa-camera"></i>
-                        <span>+ Foto Kegiatan</span>
-                        <input type="file" accept="image/*" multiple onchange="handleEmployeeMultiPhotoUpload(event, '${r.empId}', 'Foto Kegiatan')" class="hidden" />
+                        <span>+ Foto Umum</span>
+                        <input type="file" accept="image/*" multiple onchange="handleEmployeeMultiPhotoUpload(event, '${r.empId}', 'Foto Kegiatan', '', 'admin')" class="hidden" />
                       </label>
-                      <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">
+                      <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">
                         <i class="fa-solid fa-desktop"></i>
-                        <span>+ Screenshot Hasil</span>
-                        <input type="file" accept="image/*" multiple onchange="handleEmployeeMultiPhotoUpload(event, '${r.empId}', 'Screenshot Hasil')" class="hidden" />
+                        <span>+ Screenshot Umum</span>
+                        <input type="file" accept="image/*" multiple onchange="handleEmployeeMultiPhotoUpload(event, '${r.empId}', 'Screenshot Hasil', '', 'admin')" class="hidden" />
                       </label>
                     </div>
                   </div>
-                  ${thumbsHtml}
+                  ${untaggedThumbsHtml}
                 </div>
               </div>
             `;
           })
           .join('');
+      }
+
+      const photoDateSel = document.getElementById('photoDateSelect');
+      if (photoDateSel) {
+        photoDateSel.innerHTML = `
+          <option value="">Umum / Semua Tanggal</option>
+          ${actDates.map(dt => `<option value="${dt}">${getDayNameIndo(dt)}, ${formatDateShort(dt)}</option>`).join('')}
+        `;
       }
 
       const photoSel = document.getElementById('photoPegawaiSelect');
@@ -9160,7 +9249,7 @@
       });
     }
 
-    async function handleEmployeeMultiPhotoUpload(event, empId, category) {
+    async function handleEmployeeMultiPhotoUpload(event, empId, category, targetDate = '', context = 'admin') {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
       const act = getActiveActivity();
@@ -9170,7 +9259,10 @@
       const part = act.participants.find(p => p.empId === empId);
       const pegawaiName = emp ? emp.nama : 'Pegawai';
       const now = new Date();
-      const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+      const dateForStamp = targetDate || act.tanggalMulai;
+      const timestamp = `${formatDateShort(dateForStamp)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+      const dateLog = (part && Array.isArray(part.dailyLogs) && targetDate) ? part.dailyLogs.find(l => l.date === targetDate) : null;
+      const dateOutput = (dateLog && dateLog.output && String(dateLog.output).trim()) ? String(dateLog.output).trim() : '';
 
       if (!Array.isArray(act.photos)) act.photos = [];
 
@@ -9178,12 +9270,14 @@
       for (let i = 0; i < files.length; i++) {
         const dataUrl = await compressImageFileToDataUrl(files[i], 760, 0.72);
         if (!dataUrl) continue;
-        const defaultCaption = part && part.output
-          ? `${category}: ${part.output}`
-          : `${category} pelaksanaan lembur oleh ${pegawaiName}`;
+        const dateTag = targetDate ? `[${formatDateShort(targetDate)}] ` : '';
+        const defaultCaption = dateOutput
+          ? `${dateTag}${category}: ${dateOutput}`
+          : (part && part.output ? `${dateTag}${category}: ${part.output}` : `${dateTag}${category} pelaksanaan lembur oleh ${pegawaiName}`);
         const phObj = {
           id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
           empId,
+          date: targetDate || '',
           url: dataUrl,
           pegawaiName,
           category,
@@ -9199,6 +9293,9 @@
       saveState({ skipAutoSync: true });
       renderKegiatanAndFoto();
       renderDashboard();
+      if (context === 'portal' || isEmployeePortalActive()) {
+        renderEmployeePortal(empId);
+      }
       if (isWebAppConfigured() && addedPhotos.length > 0) {
         showToast(`Mengunggah ${addedPhotos.length} foto ${pegawaiName} ke Google Drive & Monitoring...`, 'info');
         const synced = await pushEmployeeProgressToCloud(act, empId, { newPhotos: addedPhotos });
@@ -9206,7 +9303,7 @@
           showToast(`${addedPhotos.length} foto ${pegawaiName} berhasil tersimpan di Folder Foto Drive & Monitoring!`, 'success');
         }
       } else {
-        showToast(`Berhasil menambahkan ${files.length} ${category.toLowerCase()} untuk ${pegawaiName}!`, 'success');
+        showToast(`Berhasil menambahkan ${files.length} ${category.toLowerCase()} untuk ${pegawaiName}${targetDate ? ' (' + formatDateShort(targetDate) + ')' : ''}!`, 'success');
       }
     }
 
@@ -9237,10 +9334,12 @@
       const emp = selectedEmpId === 'ALL' ? null : getEmployeeById(selectedEmpId);
       const pegawaiName = emp ? emp.nama : 'Tim Kerja Keseluruhan';
       const category = document.getElementById('photoCategorySelect').value;
+      const dateSelectEl = document.getElementById('photoDateSelect');
+      const selectedDate = (dateSelectEl && dateSelectEl.value) ? dateSelectEl.value : '';
       const caption = document.getElementById('photoCaptionInput').value.trim();
 
       const now = new Date();
-      const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+      const timestamp = `${formatDateShort(selectedDate || act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
 
       const addedPhotos = [];
       if (!Array.isArray(act.photos)) act.photos = [];
@@ -9250,10 +9349,11 @@
         const phObj = {
           id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
           empId: selectedEmpId,
+          date: selectedDate,
           url: dataUrl,
           pegawaiName,
           category,
-          caption,
+          caption: selectedDate && !caption.includes(formatDateShort(selectedDate)) ? `[${formatDateShort(selectedDate)}] ${caption}` : caption,
           timestamp
         };
         act.photos.push(phObj);
@@ -9423,31 +9523,62 @@
         `;
 
       const outputRowsHtml = fin.rows
-        .map((r, i) => `
+        .map((r, i) => {
+          const perDateOutputs = (r.dailyBreakdown || [])
+            .filter(d => d.paidHours > 0 && d.output && String(d.output).trim())
+            .map(d => `<div style="margin-bottom:2px;"><strong>${formatDateShort(d.date)}:</strong> ${d.output}</div>`)
+            .join('');
+          const outputCellHtml = perDateOutputs || r.output || 'Terlaksana sesuai target penugasan';
+          return `
           <tr>
             <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${i + 1}</td>
             <td style="border:1px solid #000; padding:4px 6px;"><strong>${r.emp.nama}</strong> (${r.emp.gol})</td>
             <td style="border:1px solid #000; padding:4px 6px;">${r.task}</td>
-            <td style="border:1px solid #000; padding:4px 6px;">${r.output || 'Terlaksana sesuai target penugasan'}</td>
+            <td style="border:1px solid #000; padding:4px 6px;">${outputCellHtml}</td>
             <td style="border:1px solid #000; padding:4px 5px; text-align:center; font-weight:bold;">${r.status}</td>
           </tr>
-        `)
+        `;
+        })
         .join('');
 
       const photos = act.photos || [];
-      const photosHtml = photos.length === 0
-        ? `<p style="font-style:italic; font-size:10pt;">Tidak ada foto dokumentasi terlampir.</p>`
-        : `
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            ${photos.map((ph, idx) => `
-              <div style="border:1px solid #000; padding:8px; break-inside:avoid;">
-                <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Foto+Dokumentasi+${idx + 1}'" style="width:100%; height:165px; object-fit:cover; border:1px solid #cbd5e1;" />
-                <div style="font-size:9.5pt; font-weight:bold; margin-top:5px;">[${ph.category || 'Foto Kegiatan'}] ${ph.caption}</div>
-                <div style="font-size:8.5pt; color:#334155;">Pegawai: ${ph.pegawaiName} | ${ph.timestamp}</div>
+      const actDates = getActivityDateList(act);
+      const renderPhotoGridBlock = (list) => `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          ${list.map((ph, idx) => `
+            <div style="border:1px solid #000; padding:8px; break-inside:avoid;">
+              <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${escapeAttr(ph.caption)}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Foto+Dokumentasi+${idx + 1}'" style="width:100%; height:165px; object-fit:cover; border:1px solid #cbd5e1;" />
+              <div style="font-size:9.5pt; font-weight:bold; margin-top:5px;">[${ph.category || 'Foto Kegiatan'}] ${ph.caption}</div>
+              <div style="font-size:8.5pt; color:#334155;">Pegawai: ${ph.pegawaiName} | ${ph.timestamp}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      let photosHtml = '';
+      if (photos.length === 0) {
+        photosHtml = `<p style="font-style:italic; font-size:10pt;">Tidak ada foto dokumentasi terlampir.</p>`;
+      } else {
+        const groupedSections = [];
+        actDates.forEach((dt, dIdx) => {
+          const dayPhotos = photos.filter(ph => ph.date === dt);
+          if (dayPhotos.length > 0) {
+            groupedSections.push(`
+              <div style="font-weight:bold; font-size:10pt; margin:8px 0 6px; padding:3px 8px; background-color:#f1f5f9; border:1px solid #000;">
+                Dokumentasi Hari Ke-${dIdx + 1}: ${getDayNameIndo(dt)}, ${formatDateIndo(dt)} (${dayPhotos.length} Foto)
               </div>
-            `).join('')}
-          </div>
-        `;
+              ${renderPhotoGridBlock(dayPhotos)}
+            `);
+          }
+        });
+        const otherPhotos = photos.filter(ph => !ph.date || !actDates.includes(ph.date));
+        if (otherPhotos.length > 0) {
+          groupedSections.push(`
+            ${groupedSections.length > 0 ? `<div style="font-weight:bold; font-size:10pt; margin:8px 0 6px; padding:3px 8px; background-color:#f8fafc; border:1px solid #000;">Dokumentasi Umum / Keseluruhan (${otherPhotos.length} Foto)</div>` : ''}
+            ${renderPhotoGridBlock(otherPhotos)}
+          `);
+        }
+        photosHtml = groupedSections.join('');
+      }
 
       return `
         ${buildKopSuratHtml()}
@@ -10330,6 +10461,19 @@
         }
       }
 
+      const portalDateSel = document.getElementById('portalPhotoDateSelect');
+      if (portalDateSel) {
+        const prevDateVal = portalDateSel.value;
+        const dates = getActivityDateList(act);
+        portalDateSel.innerHTML = `
+          ${dates.map((dt, idx) => `<option value="${dt}">Hari ${idx + 1}: ${formatDateShort(dt)}</option>`).join('')}
+          <option value="">Umum / Tanpa Tanggal</option>
+        `;
+        if (prevDateVal && (prevDateVal === '' || dates.includes(prevDateVal))) {
+          portalDateSel.value = prevDateVal;
+        }
+      }
+
       const sel = document.getElementById('portalEmpSelect');
       if (sel) {
         const currentSelected = preserveEmpId || sel.value;
@@ -10424,17 +10568,21 @@
       }
 
       const emp = getEmployeeById(empId);
+      const actDates = getActivityDateList(act);
       const empPhotos = (act.photos || []).filter(ph => ph.empId === empId || (emp && ph.pegawaiName === emp.nama));
+      const untaggedPhotos = empPhotos.filter(ph => !ph.date || !actDates.includes(ph.date));
       if (listEl) {
         if (empPhotos.length === 0) {
           listEl.innerHTML = `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-semibold"><i class="fa-solid fa-camera-slash mr-1.5"></i>Belum ada dokumentasi foto/screenshot tersimpan untuk pegawai ini.</div>`;
+        } else if (untaggedPhotos.length === 0) {
+          listEl.innerHTML = `<div class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>Total ${empPhotos.length} file dokumentasi tersimpan dan sudah tertata per tanggal pada kartu di atas.</div>`;
         } else {
           listEl.innerHTML = `
-            <div class="text-[11px] font-bold text-navy-900">Dokumentasi Tersimpan (${empPhotos.length} File):</div>
+            <div class="text-[11px] font-bold text-navy-900">Dokumentasi Lainnya / Umum (${untaggedPhotos.length} File dari total ${empPhotos.length}):</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${empPhotos.map(ph => `
+              ${untaggedPhotos.map(ph => `
                 <div class="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-100">
-                  <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption || 'Foto'}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
+                  <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${escapeAttr(ph.caption || 'Foto')}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
                   <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
                   ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
                   <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
@@ -10470,13 +10618,16 @@
 
       const outputVal = (document.getElementById('portalEmpOutputInput').value || '').trim();
       const statusVal = document.getElementById('portalEmpStatusSelect').value || 'Dalam Proses';
+      const portalDateSel = document.getElementById('portalPhotoDateSelect');
+      const selectedDate = portalDateSel ? portalDateSel.value : '';
       const category = document.getElementById('portalPhotoCategorySelect').value || 'Foto Kegiatan';
       const customCaption = (document.getElementById('portalPhotoCaptionInput').value || '').trim();
       const filesInput = document.getElementById('portalPhotoFilesInput');
       const files = Array.from((filesInput && filesInput.files) || []);
 
+      const hasPerDateOutput = Array.isArray(part.dailyLogs) && part.dailyLogs.some(l => l.output && String(l.output).trim());
       const hasAnyAttendance = Array.isArray(part.dailyLogs) && part.dailyLogs.some(l => l.hadir);
-      if (!outputVal && files.length === 0 && !hasAnyAttendance) {
+      if (!outputVal && !hasPerDateOutput && files.length === 0 && !hasAnyAttendance) {
         showToast('Isi presensi jam datang/pulang, laporan capaian output, atau pilih foto dokumentasi terlebih dahulu.', 'warning');
         return;
       }
@@ -10489,7 +10640,6 @@
 
       try {
         part.output = outputVal;
-        part.status = outputVal ? statusVal : part.status;
         const empObj = getEmployeeById(empId);
         const empRates = getEmployeeRates(empObj ? empObj.gol : '');
         const dailyLogs = getParticipantDailyLogs(part, act);
@@ -10499,11 +10649,16 @@
         part.days = dailyMetrics.filter(m => m.paidHours > 0).length;
         part.hours = Math.round(dailyMetrics.reduce((s, m) => s + m.paidHours, 0) * 100) / 100;
         part.dateRange = formatAttendedDatesText(dailyMetrics, part.dateRange);
+        if (!outputVal && hasPerDateOutput) {
+          syncParticipantSummaryOutput(part, dailyMetrics);
+        }
+        part.status = (part.output && String(part.output).trim()) ? statusVal : part.status;
 
         const now = new Date();
-        const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+        const timestamp = `${formatDateShort(selectedDate || act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
         const pegawaiName = emp ? emp.nama : 'Pegawai';
         const newPhotos = [];
+        const dateTag = selectedDate ? `[${formatDateShort(selectedDate)}] ` : '';
 
         if (!Array.isArray(act.photos)) act.photos = [];
         for (let i = 0; i < files.length; i++) {
@@ -10512,10 +10667,11 @@
           const photoObj = {
             id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
             empId,
+            date: selectedDate,
             url: dataUrl,
             pegawaiName,
             category,
-            caption: customCaption || (outputVal ? `${category}: ${outputVal}` : `${category} pelaksanaan lembur oleh ${pegawaiName}`),
+            caption: customCaption ? `${dateTag}${customCaption}` : (part.output ? `${dateTag}${category}: ${part.output}` : `${dateTag}${category} pelaksanaan lembur oleh ${pegawaiName}`),
             timestamp
           };
           act.photos.push(photoObj);
