@@ -3365,6 +3365,10 @@
               <i class="fa-solid fa-arrows-rotate"></i>
               <span>Reset ke Form</span>
             </button>
+            <button type="button" onclick="refreshLaporanData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition cursor-pointer" title="Tarik data pegawai, jam hadir &amp; foto terbaru dari Cloud lalu perbarui Laporan">
+              <i class="fa-solid fa-sync"></i>
+              <span>Sinkron Data Laporan</span>
+            </button>
             <button type="button" onclick="saveAndOpenInGoogleDocs('laporan')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
               <i class="fa-brands fa-google-drive"></i>
               <span>Simpan &amp; Edit di Google Docs</span>
@@ -4993,6 +4997,8 @@
           <span id="portalEmpTaskInfo" class="ml-1">-</span>
         </div>
 
+        <div id="portalDailyAttendanceContainer" class="space-y-2"></div>
+
         <div>
           <label for="portalEmpOutputInput" class="block text-xs font-bold text-navy-900 mb-1">Laporan Capaian / Output Hasil Kerja</label>
           <textarea id="portalEmpOutputInput" rows="3" placeholder="Contoh: Terselesaikannya verifikasi 120 dokumen SE 2026 dengan status bersih anomali (0 error)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 bg-white"></textarea>
@@ -5296,8 +5302,16 @@
       '    (act.participants || []).forEach(function (p) {',
       '      const cp = cloudPartMap[p.empId];',
       '      if (!cp) return;',
-      '      if ((!p.output || !String(p.output).trim()) && cp.output && String(cp.output).trim()) { p.output = cp.output; }',
-      '      if (p.status !== "Selesai" && cp.status === "Selesai") { p.status = "Selesai"; }',
+      '      if ((!p.output || !String(p.output).trim()) && cp.output && String(cp.output).trim()) { p.output = cp.output; act.customLaporanHtml = null; }',
+      '      if (p.status !== "Selesai" && cp.status === "Selesai") { p.status = "Selesai"; act.customLaporanHtml = null; }',
+      '      if (Array.isArray(cp.dailyLogs) && cp.dailyLogs.length > 0 && (!Array.isArray(p.dailyLogs) || (cp.dailyLogsUpdatedAt || 0) > (p.dailyLogsUpdatedAt || 0))) {',
+      '        p.dailyLogs = cp.dailyLogs;',
+      '        p.dailyLogsUpdatedAt = cp.dailyLogsUpdatedAt || Date.now();',
+      '        if (typeof cp.days === "number") p.days = cp.days;',
+      '        if (typeof cp.hours === "number") p.hours = cp.hours;',
+      '        if (typeof cp.dateRange === "string") p.dateRange = cp.dateRange;',
+      '        act.customLaporanHtml = null;',
+      '      }',
       '    });',
       '    if (!Array.isArray(act.photos)) act.photos = [];',
       '    const seen = {};',
@@ -5413,6 +5427,51 @@
       '  ((rawStateObj && rawStateObj.activities) || []).forEach(function (act) {',
       '    (act.photos || []).forEach(function (ph) {',
       '      sPh.appendRow([act.nomor || "", ph.id || "", ph.pegawaiName || ph.empId || "", ph.category || "", ph.caption || "", ph.timestamp || "", ph.driveUrl || ph.url || ""]);',
+      '    });',
+      '  });',
+      '}',
+      '',
+      'function writeDailyReportSheet_(ss, rawStateObj, dailyReportRows) {',
+      '  let sDay = ss.getSheetByName("Laporan_Per_Hari") || ss.insertSheet("Laporan_Per_Hari");',
+      '  sDay.clear();',
+      '  sDay.appendRow(["Nomor Nota Dinas", "Tanggal", "Hari", "Nama Pegawai", "NIP", "Golongan", "Jam Datang", "Jam Pulang", "Jam Riil", "Jam Dibayar (Maks 8j)", "Uang Lembur", "Uang Makan", "Jumlah Bruto"]);',
+      '  if (Array.isArray(dailyReportRows) && dailyReportRows.length > 0) {',
+      '    dailyReportRows.forEach(function (r) {',
+      '      sDay.appendRow([r.nomor || "", r.tanggal || "", r.hari || "", r.nama || "", r.nip || "", r.gol || "", r.jamDatang || "", r.jamPulang || "", r.jamRiil || 0, r.jamDibayar || 0, r.uangLembur || 0, r.uangMakan || 0, r.bruto || 0]);',
+      '    });',
+      '    return;',
+      '  }',
+      '  const employees = (rawStateObj && rawStateObj.employees) || [];',
+      '  const t = (rawStateObj && rawStateObj.tariffs) || {};',
+      '  const empMap = {};',
+      '  employees.forEach(function (em) { empMap[em.id] = em; });',
+      '  const parseMins = function (hhmm) {',
+      '    const m = String(hhmm || "").match(/^(\\d{1,2})[:.](\\d{2})$/);',
+      '    if (!m) return null;',
+      '    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);',
+      '  };',
+      '  const getRate = function (gol) {',
+      '    const g = String(gol || "").toUpperCase();',
+      '    if (g.indexOf("IV/") === 0 || g === "IV") return { jam: Number(t.gol4Jam || 72000), makan: Number(t.gol4Makan || 41000) };',
+      '    if (g.indexOf("III/") === 0 || g === "III" || g.indexOf("IX") === 0) return { jam: Number(t.gol3Jam || 60000), makan: Number(t.gol3Makan || 37000) };',
+      '    return { jam: Number(t.gol2Jam || 48000), makan: Number(t.gol2Makan || 35000) };',
+      '  };',
+      '  ((rawStateObj && rawStateObj.activities) || []).forEach(function (act) {',
+      '    (act.participants || []).forEach(function (p) {',
+      '      const emp = empMap[p.empId] || { nama: p.empId, nip: "-", gol: "-" };',
+      '      const rate = getRate(emp.gol);',
+      '      (p.dailyLogs || []).forEach(function (l) {',
+      '        if (!l || !l.hadir) return;',
+      '        const sm = parseMins(l.jamDatang);',
+      '        let em = parseMins(l.jamPulang);',
+      '        if (sm === null || em === null) return;',
+      '        if (em < sm) em += 1440;',
+      '        const realH = Math.round(((em - sm) / 60) * 100) / 100;',
+      '        const paidH = Math.min(8, realH);',
+      '        const ul = Math.round(paidH * rate.jam);',
+      '        const um = paidH > 0 ? rate.makan : 0;',
+      '        sDay.appendRow([act.nomor || "", l.date || "", "", emp.nama, emp.nip, emp.gol, l.jamDatang || "", l.jamPulang || "", realH, paidH, ul, um, ul + um]);',
+      '      });',
       '    });',
       '  });',
       '}',
@@ -5617,9 +5676,10 @@
       '        let sCost = ss.getSheetByName("Rincian_Biaya_Lembur") || ss.insertSheet("Rincian_Biaya_Lembur");',
       '        sCost.clear(); sCost.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Golongan", "Tanggal", "Hari", "Jam", "Uang Lembur", "Uang Makan", "Bruto", "Tarif PPh (%)", "Potongan PPh 21", "Jumlah Bersih"]);',
       '        (payload.costRows || []).forEach(r => sCost.appendRow([r.nomor, r.perihal, r.nama, r.nip, r.gol, r.tanggal, r.hari, r.jam, r.uangLembur, r.uangMakan, r.bruto, r.tarifPph, r.potonganPph, r.jumlahBersih]));',
-      '        // 6. Monitoring_Pegawai, Foto_Pegawai, Config_WebApp & Backup JSON Drive',
+      '        // 6. Monitoring_Pegawai, Foto_Pegawai, Laporan_Per_Hari, Config_WebApp & Backup JSON Drive',
       '        writeMonitoringSheet_(ss, rawState);',
       '        writePhotoSheet_(ss, rawState);',
+      '        writeDailyReportSheet_(ss, rawState, payload.dailyReportRows);',
       '        writeConfigSheet_(ss, rawState);',
       '        const backupRes = writeBackupJsonToDrive_(backupFolderId, rawState, false);',
       '        return jsonOut({ status: "success", sheetUrl: ss.getUrl(), backupUrl: backupRes.fileUrl || "", rawState: rawState, updatedAt: updatedAt });',
@@ -5662,6 +5722,13 @@
       '        if (part) {',
       '          if (typeof payload.output === "string") part.output = payload.output;',
       '          if (typeof payload.status === "string" && payload.status) part.status = payload.status;',
+      '          if (Array.isArray(payload.dailyLogs)) {',
+      '            part.dailyLogs = payload.dailyLogs;',
+      '            part.dailyLogsUpdatedAt = payload.dailyLogsUpdatedAt || Date.now();',
+      '            if (typeof payload.days === "number") part.days = payload.days;',
+      '            if (typeof payload.hours === "number") part.hours = payload.hours;',
+      '            if (typeof payload.dateRange === "string") part.dateRange = payload.dateRange;',
+      '          }',
       '        }',
       '        if (!Array.isArray(targetAct.photos)) targetAct.photos = [];',
       '        const delIds = payload.deletedPhotoIds || [];',
@@ -5698,6 +5765,7 @@
       '        const updatedAt = writeJsonChunks_(ss, rawState);',
       '        writeMonitoringSheet_(ss, rawState);',
       '        writePhotoSheet_(ss, rawState);',
+      '        writeDailyReportSheet_(ss, rawState, null);',
       '        writeConfigSheet_(ss, rawState);',
       '        writeBackupJsonToDrive_(backupFolderId, rawState, false);',
       '        return jsonOut({ status: "success", rawState: rawState, updatedAt: updatedAt });',
@@ -5991,6 +6059,11 @@
             empId: empId || '',
             output: opts.output !== undefined ? opts.output : (part ? part.output : undefined),
             status: opts.status !== undefined ? opts.status : (part ? part.status : undefined),
+            dailyLogs: opts.dailyLogs !== undefined ? opts.dailyLogs : (part ? part.dailyLogs : undefined),
+            days: opts.days !== undefined ? opts.days : (part ? part.days : undefined),
+            hours: opts.hours !== undefined ? opts.hours : (part ? part.hours : undefined),
+            dateRange: opts.dateRange !== undefined ? opts.dateRange : (part ? part.dateRange : undefined),
+            dailyLogsUpdatedAt: opts.dailyLogsUpdatedAt !== undefined ? opts.dailyLogsUpdatedAt : (part ? part.dailyLogsUpdatedAt : undefined),
             newPhotos: opts.newPhotos || empPhotos,
             deletedPhotoIds: opts.deletedPhotoIds || [],
             fallbackActivity: act,
@@ -6119,31 +6192,319 @@
       return { lemburJam, makan, pphRate };
     }
 
-    function computeActivityFinancials(activity) {
-      if (!activity) {
-        return { rows: [], totalParticipants: 0, totalOH: 0, totalHours: 0, totalLembur: 0, totalMakan: 0, totalBruto: 0, totalPph: 0, totalBersih: 0 };
+    function getActivityDateList(act) {
+      const startIso = (act && act.tanggalMulai) || '2026-11-28';
+      const endIso = (act && act.tanggalSelesai) || startIso;
+      const dates = [];
+      let cur = startIso;
+      for (let i = 0; i < 31; i++) {
+        dates.push(cur);
+        if (cur >= endIso) break;
+        const next = addDaysIso(cur, 1);
+        if (!next || next === cur) break;
+        cur = next;
+      }
+      return dates.length > 0 ? dates : [startIso];
+    }
+
+    function normalizeOptionalTime24(val, fallback = '') {
+      const s = String(val || '').trim();
+      if (!s) return fallback;
+      return normalizeTime24(s, fallback || '08:00');
+    }
+
+    function getParticipantDailyLogs(p, act) {
+      const dates = getActivityDateList(act);
+      const defStart = normalizeTime24(act && act.jamMulai, '08:00');
+      const defEnd = normalizeTime24(act && act.jamSelesai, '16:00');
+
+      if (p && Array.isArray(p.dailyLogs) && p.dailyLogs.length > 0) {
+        const logMap = new Map(p.dailyLogs.map(l => [l.date, l]));
+        return dates.map(date => {
+          const existing = logMap.get(date);
+          if (!existing) {
+            return { date, hadir: false, jamDatang: '', jamPulang: '' };
+          }
+          const hadir = Boolean(existing.hadir);
+          return {
+            date,
+            hadir,
+            jamDatang: hadir ? normalizeTime24(existing.jamDatang, defStart) : normalizeOptionalTime24(existing.jamDatang, ''),
+            jamPulang: hadir ? normalizeTime24(existing.jamPulang, defEnd) : normalizeOptionalTime24(existing.jamPulang, '')
+          };
+        });
       }
 
+      const legacyDays = Math.max(0, Math.min(dates.length, Math.round(Number(p && p.days) || 0)));
+      return dates.map((date, idx) => {
+        const active = idx < legacyDays;
+        return {
+          date,
+          hadir: active,
+          jamDatang: active ? defStart : '',
+          jamPulang: active ? defEnd : ''
+        };
+      });
+    }
+
+    function computeDailyLogMetrics(log, rates) {
+      if (!log || !log.hadir || !log.jamDatang || !log.jamPulang) {
+        return {
+          date: log ? log.date : '',
+          hadir: false,
+          jamDatang: (log && log.jamDatang) || '',
+          jamPulang: (log && log.jamPulang) || '',
+          realHours: 0,
+          paidHours: 0,
+          uangLembur: 0,
+          uangMakan: 0,
+          totalBruto: 0
+        };
+      }
+      const start = normalizeTime24(log.jamDatang, '08:00');
+      const end = normalizeTime24(log.jamPulang, '16:00');
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let realHours = 0;
+      if (start !== end) {
+        let diff = (eh + em / 60) - (sh + sm / 60);
+        if (diff < 0) diff += 24;
+        realHours = Math.round(diff * 100) / 100;
+      }
+      // Aturan: jika jam datang s.d. pulang > 8 jam, dihitung maksimal 8 jam; jika <= 8 jam dihitung riilnya
+      const paidHours = Math.min(8, realHours);
+      const uangLembur = Math.round(paidHours * (rates ? rates.lemburJam : 0));
+      const uangMakan = paidHours > 0 ? (rates ? rates.makan : 0) : 0;
+      return {
+        date: log.date,
+        hadir: paidHours > 0,
+        jamDatang: start,
+        jamPulang: end,
+        realHours,
+        paidHours,
+        uangLembur,
+        uangMakan,
+        totalBruto: uangLembur + uangMakan
+      };
+    }
+
+    function syncDailyLogsFromDays(p, act, targetDays) {
+      const dates = getActivityDateList(act);
+      const defStart = normalizeTime24(act && act.jamMulai, '08:00');
+      const defEnd = normalizeTime24(act && act.jamSelesai, '16:00');
+      const count = Math.max(0, Math.min(dates.length, Math.round(Number(targetDays) || 0)));
+      const existingMap = new Map((Array.isArray(p.dailyLogs) ? p.dailyLogs : []).map(l => [l.date, l]));
+      p.dailyLogs = dates.map((date, idx) => {
+        const old = existingMap.get(date);
+        const active = idx < count;
+        return {
+          date,
+          hadir: active,
+          jamDatang: active ? ((old && old.jamDatang) || defStart) : '',
+          jamPulang: active ? ((old && old.jamPulang) || defEnd) : ''
+        };
+      });
+      const attended = p.dailyLogs.filter(l => l.hadir).map(l => l.date);
+      p.days = attended.length;
+      const metrics = p.dailyLogs.map(l => computeDailyLogMetrics(l, { lemburJam: 1, makan: 0 }));
+      p.hours = Math.round(metrics.reduce((s, m) => s + m.paidHours, 0) * 100) / 100;
+      if (attended.length > 0) {
+        p.dateRange = attended.length === 1
+          ? formatDateShort(attended[0])
+          : `${formatDateShort(attended[0]).split(' ')[0]}-${formatDateShort(attended[attended.length - 1])}`;
+      }
+    }
+
+    function formatAttendedDatesText(dailyBreakdown, fallbackRange) {
+      const attended = (dailyBreakdown || []).filter(d => d.paidHours > 0);
+      if (attended.length === 0) return '-';
+      if (attended.length === 1) return formatDateShort(attended[0].date);
+      return attended.map(d => formatDateShort(d.date).replace(/ \d{4}$/, '')).join(', ') + ' ' + attended[0].date.slice(0, 4);
+    }
+
+    function renderDailyAttendanceEditorHtml(empId, act, rowFinancials, context = 'admin') {
+      const r = rowFinancials;
+      const daily = r.dailyBreakdown || [];
+      const rowsHtml = daily.map(d => {
+        const dateLabel = `${getDayNameIndo(d.date)}, ${formatDateShort(d.date)}`;
+        const isDisabled = !d.hadir;
+        return `
+          <tr class="${d.hadir ? 'bg-white' : 'bg-slate-50 text-slate-400'} border-b border-slate-200/80 last:border-b-0">
+            <td class="py-1.5 px-2 text-center">
+              <input type="checkbox" ${d.hadir ? 'checked' : ''} onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'hadir', this.checked, '${context}')" class="w-3.5 h-3.5 rounded text-blue-600 cursor-pointer" title="Centang jika lembur pada tanggal ini" />
+            </td>
+            <td class="py-1.5 px-2 font-semibold text-[11px] text-navy-900 whitespace-nowrap">${dateLabel}</td>
+            <td class="py-1.5 px-2">
+              <input type="text" value="${d.jamDatang || ''}" ${isDisabled ? 'disabled' : ''} placeholder="08:00" maxlength="5" onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'jamDatang', this.value, '${context}')" class="w-16 rounded-lg border border-slate-300 px-1.5 py-1 text-center text-[11px] font-mono ${isDisabled ? 'bg-slate-100 opacity-50' : 'bg-white text-navy-900 font-bold'}" />
+            </td>
+            <td class="py-1.5 px-2">
+              <input type="text" value="${d.jamPulang || ''}" ${isDisabled ? 'disabled' : ''} placeholder="16:00" maxlength="5" onchange="updateParticipantDailyLog('${empId}', '${d.date}', 'jamPulang', this.value, '${context}')" class="w-16 rounded-lg border border-slate-300 px-1.5 py-1 text-center text-[11px] font-mono ${isDisabled ? 'bg-slate-100 opacity-50' : 'bg-white text-navy-900 font-bold'}" />
+            </td>
+            <td class="py-1.5 px-2 text-center text-[11px] whitespace-nowrap">
+              ${d.hadir ? `<span class="font-semibold text-slate-700">${d.realHours}j</span> &rarr; <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">${d.paidHours}j</span>` : '<span class="italic text-[10px]">Tidak Hadir</span>'}
+            </td>
+            <td class="py-1.5 px-2 text-right text-[11px] whitespace-nowrap">
+              ${d.hadir ? `<div class="font-bold text-emerald-700">${formatRupiah(d.totalBruto)}</div><div class="text-[9px] text-slate-500">Lbr ${formatRupiah(d.uangLembur)} + Mkn ${formatRupiah(d.uangMakan)}</div>` : '<span class="text-[10px]">Rp 0</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-navy-900">
+              <i class="fa-regular fa-clock text-blue-600 mr-1"></i>Jam Datang &amp; Jam Pulang Per Tanggal <span class="text-slate-500 font-normal">(Maks. 8 jam/hari; kurang dari 8 jam dihitung riil)</span>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              Total: ${r.days} Hari (${r.hours} Jam) • Upah: ${formatRupiah(r.uangLembur)} + Makan: ${formatRupiah(r.uangMakan)}
+            </span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-[10px] font-bold text-slate-600 border-b border-slate-200">
+                  <th class="py-1.5 px-2 text-center w-10">Hadir</th>
+                  <th class="py-1.5 px-2">Tanggal</th>
+                  <th class="py-1.5 px-2 text-center">Jam Datang</th>
+                  <th class="py-1.5 px-2 text-center">Jam Pulang</th>
+                  <th class="py-1.5 px-2 text-center">Riil &rarr; Maks 8j</th>
+                  <th class="py-1.5 px-2 text-right">Upah + Makan/Hr</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function updateParticipantDailyLog(empId, dateStr, field, value, context = 'admin') {
+      const act = getActiveActivity();
+      if (!act) return;
+      const p = (act.participants || []).find(item => item.empId === empId);
+      if (!p) return;
+
+      const currentLogs = getParticipantDailyLogs(p, act);
+      const target = currentLogs.find(l => l.date === dateStr);
+      if (!target) return;
+
+      const defStart = normalizeTime24(act.jamMulai, '08:00');
+      const defEnd = normalizeTime24(act.jamPulang || act.jamSelesai, '16:00');
+
+      if (field === 'hadir') {
+        target.hadir = Boolean(value);
+        if (target.hadir) {
+          if (!target.jamDatang) target.jamDatang = defStart;
+          if (!target.jamPulang) target.jamPulang = defEnd;
+        }
+      } else if (field === 'jamDatang') {
+        target.jamDatang = normalizeTime24(value, target.jamDatang || defStart);
+        target.hadir = true;
+      } else if (field === 'jamPulang') {
+        target.jamPulang = normalizeTime24(value, target.jamPulang || defEnd);
+        target.hadir = true;
+      }
+
+      p.dailyLogs = currentLogs;
+      p.dailyLogsUpdatedAt = Date.now();
+      const emp = getEmployeeById(empId);
+      const rates = getEmployeeRates(emp ? emp.gol : '');
+      const metrics = currentLogs.map(l => computeDailyLogMetrics(l, rates));
+      p.days = metrics.filter(m => m.paidHours > 0).length;
+      p.hours = Math.round(metrics.reduce((s, m) => s + m.paidHours, 0) * 100) / 100;
+      p.dateRange = formatAttendedDatesText(metrics, p.dateRange);
+      act.customNotaHtml = null;
+      act.customLaporanHtml = null;
+
+      saveState({ skipAutoSync: true });
+      renderCostCalculationTable();
+      renderDashboard();
+      if (context === 'portal' || isEmployeePortalActive()) {
+        onPortalEmployeeChange();
+      } else {
+        renderKegiatanAndFoto();
+        renderLaporanAkhir();
+        if (isWebAppConfigured()) {
+          pushEmployeeProgressToCloud(act, empId, {
+            dailyLogs: p.dailyLogs,
+            days: p.days,
+            hours: p.hours,
+            dateRange: p.dateRange,
+            dailyLogsUpdatedAt: p.dailyLogsUpdatedAt,
+            newPhotos: (act.photos || []).filter(ph => ph.empId === empId)
+          });
+        }
+      }
+    }
+
+    async function refreshLaporanData() {
+      const act = getActiveActivity();
+      if (act) {
+        act.customLaporanHtml = null;
+        saveState({ skipAutoSync: true });
+      }
+      await loadFromGoogleSheets();
+      const refreshedAct = getActiveActivity();
+      if (refreshedAct) {
+        refreshedAct.customLaporanHtml = null;
+        saveState({ skipAutoSync: true });
+      }
+      renderLaporanAkhir();
+      showToast('Laporan Akhir disinkronkan dengan data, jam hadir & foto terbaru!', 'success');
+    }
+
+    function computeActivityFinancials(activity) {
+      if (!activity) {
+        return {
+          rows: [],
+          activeRows: [],
+          dailyReports: [],
+          nonParticipants: [],
+          totalParticipants: 0,
+          totalActiveParticipants: 0,
+          totalOH: 0,
+          totalRealHours: 0,
+          totalHours: 0,
+          totalLembur: 0,
+          totalMakan: 0,
+          totalBruto: 0,
+          totalPph: 0,
+          totalBersih: 0
+        };
+      }
+
+      const dates = getActivityDateList(activity);
       const enriched = activity.participants
         .map(p => {
           const emp = getEmployeeById(p.empId);
           if (!emp) return null;
           const rates = getEmployeeRates(emp.gol);
-          const days = Math.max(0, Number(p.days) || 0);
-          const hours = Math.max(0, Number(p.hours) || 0);
-          const uangLembur = hours * rates.lemburJam;
-          const uangMakan = days * rates.makan;
+          const rawLogs = getParticipantDailyLogs(p, activity);
+          const dailyBreakdown = rawLogs.map(l => computeDailyLogMetrics(l, rates));
+          const days = dailyBreakdown.filter(d => d.paidHours > 0).length;
+          const realHours = Math.round(dailyBreakdown.reduce((s, d) => s + d.realHours, 0) * 100) / 100;
+          const hours = Math.round(dailyBreakdown.reduce((s, d) => s + d.paidHours, 0) * 100) / 100;
+          const uangLembur = dailyBreakdown.reduce((s, d) => s + d.uangLembur, 0);
+          const uangMakan = dailyBreakdown.reduce((s, d) => s + d.uangMakan, 0);
           const bruto = uangLembur + uangMakan;
           const pphAmount = p.applyPph ? Math.round((bruto * rates.pphRate) / 100) : 0;
           const bersih = bruto - pphAmount;
           const weight = RANK_WEIGHT[emp.gol] || 0;
+          const dateRange = (Array.isArray(p.dailyLogs) && p.dailyLogs.length > 0)
+            ? formatAttendedDatesText(dailyBreakdown, p.dateRange)
+            : (p.dateRange || formatAttendedDatesText(dailyBreakdown, ''));
 
           return {
             ...p,
             emp,
             rates,
+            dailyLogs: rawLogs,
+            dailyBreakdown,
             days,
+            realHours,
             hours,
+            dateRange,
             uangLembur,
             uangMakan,
             bruto,
@@ -6158,7 +6519,65 @@
           return a.emp.nama.localeCompare(b.emp.nama, 'id');
         });
 
+      const dailyReports = dates.map(date => {
+        const attendees = [];
+        const nonAttendees = [];
+        let dayRealHours = 0;
+        let dayPaidHours = 0;
+        let dayLembur = 0;
+        let dayMakan = 0;
+        let dayBruto = 0;
+
+        enriched.forEach(r => {
+          const log = r.dailyBreakdown.find(d => d.date === date);
+          if (log && log.paidHours > 0) {
+            attendees.push({ emp: r.emp, empId: r.empId, rates: r.rates, log, output: r.output, task: r.task, status: r.status });
+            dayRealHours += log.realHours;
+            dayPaidHours += log.paidHours;
+            dayLembur += log.uangLembur;
+            dayMakan += log.uangMakan;
+            dayBruto += log.totalBruto;
+          } else {
+            nonAttendees.push({ emp: r.emp, empId: r.empId, reason: 'Tidak hadir / tidak lembur pada tanggal ini' });
+          }
+        });
+
+        return {
+          date,
+          dateIndo: formatDateIndo(date),
+          dateShort: formatDateShort(date),
+          dayName: getDayNameIndo(date),
+          attendees,
+          nonAttendees,
+          totalAttended: attendees.length,
+          totalRealHours: Math.round(dayRealHours * 100) / 100,
+          totalPaidHours: Math.round(dayPaidHours * 100) / 100,
+          totalLembur: dayLembur,
+          totalMakan: dayMakan,
+          totalBruto: dayBruto
+        };
+      });
+
+      const participantMap = new Map(enriched.map(r => [r.empId, r]));
+      const nonParticipants = [];
+      appState.employees.forEach(emp => {
+        const pr = participantMap.get(emp.id);
+        const weight = RANK_WEIGHT[emp.gol] || 0;
+        if (!pr) {
+          nonParticipants.push({ emp, weight, reason: 'Tidak melaksanakan lembur (tidak tercantum pada Nota Dinas)' });
+        } else if (pr.hours <= 0 || pr.days <= 0) {
+          nonParticipants.push({ emp, weight, reason: 'Terjadwal pada Nota Dinas namun tidak hadir / 0 jam lembur' });
+        }
+      });
+      nonParticipants.sort((a, b) => {
+        if (b.weight !== a.weight) return b.weight - a.weight;
+        return a.emp.nama.localeCompare(b.emp.nama, 'id');
+      });
+
+      const activeRows = enriched.filter(r => r.days > 0 && r.hours > 0);
+
       let totalOH = 0;
+      let totalRealHours = 0;
       let totalHours = 0;
       let totalLembur = 0;
       let totalMakan = 0;
@@ -6168,6 +6587,7 @@
 
       enriched.forEach(r => {
         totalOH += r.days;
+        totalRealHours += r.realHours;
         totalHours += r.hours;
         totalLembur += r.uangLembur;
         totalMakan += r.uangMakan;
@@ -6178,9 +6598,14 @@
 
       return {
         rows: enriched,
+        activeRows,
+        dailyReports,
+        nonParticipants,
         totalParticipants: enriched.length,
+        totalActiveParticipants: activeRows.length,
         totalOH,
-        totalHours,
+        totalRealHours: Math.round(totalRealHours * 100) / 100,
+        totalHours: Math.round(totalHours * 100) / 100,
         totalLembur,
         totalMakan,
         totalBruto,
@@ -6973,9 +7398,7 @@
       const rangeStr = formatDateRangeShort(act.tanggalMulai, act.tanggalSelesai);
 
       act.participants.forEach(p => {
-        p.days = days;
-        p.hours = days * jamPerHari;
-        p.dateRange = rangeStr;
+        syncDailyLogsFromDays(p, act, days);
       });
       act.customNotaHtml = null;
       saveState();
@@ -7297,10 +7720,11 @@
                 <span class="px-2 py-0.5 rounded bg-navy-100 text-navy-900 font-bold text-[11px]">${r.emp.gol}</span>
               </td>
               <td class="py-2.5 px-3 text-center">
-                <input type="number" min="1" max="31" value="${r.days}" onchange="updateParticipantRow('${r.empId}', 'days', Number(this.value))" class="w-14 rounded-lg border border-slate-300 px-1.5 py-1 text-center font-bold text-navy-900" />
+                <input type="number" min="0" max="31" value="${r.days}" onchange="updateParticipantRow('${r.empId}', 'days', Number(this.value))" class="w-14 rounded-lg border border-slate-300 px-1.5 py-1 text-center font-bold text-navy-900" />
               </td>
               <td class="py-2.5 px-3 text-center">
-                <input type="number" min="1" max="200" step="0.5" value="${r.hours}" onchange="updateParticipantRow('${r.empId}', 'hours', Number(this.value))" class="w-14 rounded-lg border border-slate-300 px-1.5 py-1 text-center font-semibold text-slate-800" />
+                <input type="number" min="0" max="200" step="0.5" value="${r.hours}" onchange="updateParticipantRow('${r.empId}', 'hours', Number(this.value))" title="Jam lembur dibayar (maks. 8 jam/hari sesuai presensi harian)" class="w-14 rounded-lg border border-slate-300 px-1.5 py-1 text-center font-semibold text-slate-800" />
+                ${r.realHours > r.hours ? `<div class="text-[9px] text-amber-700 font-semibold mt-0.5" title="Jam riil melebihi batas maksimal 8 jam/hari">Riil ${r.realHours}j → ${r.hours}j</div>` : ''}
               </td>
               <td class="py-2.5 px-3">
                 <input type="text" value="${r.dateRange || ''}" onchange="updateParticipantRow('${r.empId}', 'dateRange', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-medium" />
@@ -7355,9 +7779,8 @@
 
       p[field] = value;
       if (field === 'days') {
-        const d = Math.max(1, Number(value) || 1);
-        p.days = d;
-        p.hours = d * (Number(act.jamPerHari) || 8);
+        const d = Math.max(0, Number(value) || 0);
+        syncDailyLogsFromDays(p, act, d);
       } else if (field === 'hours') {
         p.hours = Math.max(0, Number(value) || 0);
       }
@@ -8642,6 +9065,8 @@
                   <input type="text" value="${r.output || ''}" onchange="updateParticipantRow('${r.empId}', 'output', this.value)" placeholder="Tuliskan hasil/output konkret yang dicapai..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 bg-white" />
                 </div>
 
+                ${renderDailyAttendanceEditorHtml(r.empId, act, r, 'admin')}
+
                 <!-- Per-Employee Multi-Photo & Screenshot Uploader -->
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -8885,7 +9310,8 @@
       const tanggalSuratNota = formatDateIndo(act.tanggalNotaDinas || addDaysIso(act.tanggalMulai, -1));
       const tanggalLaporan = formatDateIndo(act.tanggalLaporan || addDaysIso(act.tanggalSelesai || act.tanggalMulai, 1));
 
-      const costRowsHtml = fin.rows
+      const activeRows = (fin.activeRows && fin.activeRows.length > 0) ? fin.activeRows : fin.rows;
+      const costRowsHtml = activeRows
         .map((r, i) => `
           <tr>
             <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${i + 1}</td>
@@ -8895,7 +9321,7 @@
             </td>
             <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${r.emp.gol}</td>
             <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${r.days}</td>
-            <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${r.hours}</td>
+            <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${r.hours}${r.realHours > r.hours ? `<br/><span style="font-size:7.5pt; color:#64748b;">(Riil ${r.realHours}j)</span>` : ''}</td>
             <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(r.uangLembur)}</td>
             <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(r.uangMakan)}</td>
             <td style="border:1px solid #000; padding:4px 6px; text-align:right; font-weight:bold;">${formatRupiah(r.bruto)}</td>
@@ -8904,6 +9330,97 @@
           </tr>
         `)
         .join('');
+
+      const dailyReportsHtml = (fin.dailyReports || []).map((dayRep, dayIdx) => {
+        const dayRowsHtml = dayRep.attendees.length === 0
+          ? `<tr><td colspan="10" style="border:1px solid #000; padding:6px; text-align:center; font-style:italic;">Tidak ada pegawai yang melaksanakan lembur pada tanggal ini.</td></tr>`
+          : dayRep.attendees.map((att, idx) => {
+              const lg = att.log || {};
+              return `
+              <tr>
+                <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${idx + 1}</td>
+                <td style="border:1px solid #000; padding:4px 6px;">
+                  <strong>${att.emp.nama}</strong><br/>
+                  <span style="font-size:8pt;">NIP. ${att.emp.nip}</span>
+                </td>
+                <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${att.emp.gol}</td>
+                <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${lg.jamDatang || '-'}</td>
+                <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${lg.jamPulang || '-'}</td>
+                <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${lg.realHours ?? 0} jam</td>
+                <td style="border:1px solid #000; padding:4px 5px; text-align:center; font-weight:bold;">${lg.paidHours ?? 0} jam${(lg.realHours || 0) > (lg.paidHours || 0) ? '<br/><span style="font-size:7.5pt; color:#92400e;">(Maks 8j)</span>' : ''}</td>
+                <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(lg.uangLembur || 0)}</td>
+                <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(lg.uangMakan || 0)}</td>
+                <td style="border:1px solid #000; padding:4px 6px; text-align:right; font-weight:bold;">${formatRupiah(lg.totalBruto || 0)}</td>
+              </tr>
+            `; }).join('');
+
+        const absenNote = dayRep.nonAttendees.length > 0
+          ? `<div style="font-size:8.5pt; color:#475569; margin-top:4px;"><em>Tidak hadir / tidak melaksanakan lembur pada ${dayRep.dateShort}:</em> ${dayRep.nonAttendees.map(n => n.emp.nama).join(', ')}.</div>`
+          : '';
+
+        return `
+          <div style="margin-bottom:14px; break-inside:avoid;">
+            <div style="font-weight:bold; font-size:10pt; margin-bottom:4px; background-color:#e2e8f0; padding:4px 8px; border:1px solid #000;">
+              Hari Ke-${dayIdx + 1}: ${dayRep.dayName}, ${dayRep.dateIndo} (${dayRep.totalAttended} Orang Hadir Lembur)
+            </div>
+            <table style="width:100%; font-size:8.5pt; border:1px solid #000;">
+              <thead>
+                <tr style="background-color:#f8fafc;">
+                  <th style="border:1px solid #000; padding:4px; width:24px;">No</th>
+                  <th style="border:1px solid #000; padding:4px; text-align:left;">Nama Pegawai / NIP</th>
+                  <th style="border:1px solid #000; padding:4px; width:38px;">Gol</th>
+                  <th style="border:1px solid #000; padding:4px; width:50px;">Datang</th>
+                  <th style="border:1px solid #000; padding:4px; width:50px;">Pulang</th>
+                  <th style="border:1px solid #000; padding:4px; width:46px;">Jam Riil</th>
+                  <th style="border:1px solid #000; padding:4px; width:62px;">Dibayar (Maks 8j)</th>
+                  <th style="border:1px solid #000; padding:4px; text-align:right;">Uang Lembur</th>
+                  <th style="border:1px solid #000; padding:4px; text-align:right;">Uang Makan</th>
+                  <th style="border:1px solid #000; padding:4px; text-align:right;">Jumlah Bruto</th>
+                </tr>
+              </thead>
+              <tbody>${dayRowsHtml}</tbody>
+              <tfoot>
+                <tr style="background-color:#f1f5f9; font-weight:bold;">
+                  <td colspan="5" style="border:1px solid #000; padding:4px 6px; text-align:right;">SUBTOTAL HARI ${dayRep.dateShort}</td>
+                  <td style="border:1px solid #000; padding:4px; text-align:center;">${dayRep.totalRealHours} j</td>
+                  <td style="border:1px solid #000; padding:4px; text-align:center;">${dayRep.totalPaidHours} j</td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(dayRep.totalLembur)}</td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(dayRep.totalMakan)}</td>
+                  <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRupiah(dayRep.totalBruto)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            ${absenNote}
+          </div>
+        `;
+      }).join('');
+
+      const nonParticipantsHtml = (fin.nonParticipants || []).length === 0
+        ? `<p style="font-size:9.5pt; font-style:italic; margin-bottom:16px;">Seluruh pegawai terdaftar melaksanakan kegiatan lembur ini (0 pegawai yang tidak melaksanakan lembur).</p>`
+        : `
+          <table style="width:100%; font-size:9pt; border:1px solid #000; margin-bottom:16px;">
+            <thead>
+              <tr style="background-color:#f1f5f9;">
+                <th style="border:1px solid #000; padding:4px; width:28px;">No</th>
+                <th style="border:1px solid #000; padding:4px; text-align:left;">Nama Pegawai / NIP</th>
+                <th style="border:1px solid #000; padding:4px; width:44px;">Gol</th>
+                <th style="border:1px solid #000; padding:4px; text-align:left;">Jabatan</th>
+                <th style="border:1px solid #000; padding:4px; text-align:left;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${fin.nonParticipants.map((np, i) => `
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${i + 1}</td>
+                  <td style="border:1px solid #000; padding:4px 6px;"><strong>${np.emp.nama}</strong><br/><span style="font-size:8pt;">NIP. ${np.emp.nip}</span></td>
+                  <td style="border:1px solid #000; padding:4px 5px; text-align:center;">${np.emp.gol}</td>
+                  <td style="border:1px solid #000; padding:4px 6px;">${np.emp.jabatan}</td>
+                  <td style="border:1px solid #000; padding:4px 6px;">${np.reason}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
 
       const outputRowsHtml = fin.rows
         .map((r, i) => `
@@ -8960,7 +9477,7 @@
           <tr>
             <td style="padding:2px 0; vertical-align:top;">4. Jumlah Peserta &amp; Volume</td>
             <td style="padding:2px 0; vertical-align:top;">:</td>
-            <td style="padding:2px 0;">${fin.totalParticipants} Orang Pegawai (${fin.totalOH} Orang-Hari / ${fin.totalHours} Jam Lembur)</td>
+            <td style="padding:2px 0;">${fin.totalActiveParticipants} Pegawai Aktif Lembur dari ${fin.totalParticipants} Penugasan (${fin.totalOH} Orang-Hari / ${fin.totalHours} Jam Dibayar${fin.totalRealHours > fin.totalHours ? `; Jam Riil ${fin.totalRealHours} Jam` : ''} — Ketentuan Maks. 8 Jam/Hari)</td>
           </tr>
           <tr>
             <td style="padding:2px 0; vertical-align:top;">5. Total Realisasi Anggaran</td>
@@ -8969,7 +9486,10 @@
           </tr>
         </table>
 
-        <div style="font-weight:bold; font-size:11pt; margin-bottom:6px;">II. REKAPITULASI REALISASI BIAYA LEMBUR &amp; POTONGAN PPh 21</div>
+        <div style="font-weight:bold; font-size:11pt; margin-bottom:6px;">II. RINCIAN PELAKSANAAN &amp; PERHITUNGAN UPAH LEMBUR PER HARI (MAKS. 8 JAM/HARI)</div>
+        ${dailyReportsHtml}
+
+        <div style="font-weight:bold; font-size:11pt; margin-bottom:6px;">III. REKAPITULASI TOTAL REALISASI BIAYA LEMBUR &amp; POTONGAN PPh 21</div>
         <table style="width:100%; font-size:9pt; border:1px solid #000; margin-bottom:16px;">
           <thead>
             <tr style="background-color:#f1f5f9;">
@@ -9002,7 +9522,7 @@
           </tfoot>
         </table>
 
-        <div class="page-break-before" style="font-weight:bold; font-size:11pt; margin-bottom:6px;">III. RINCIAN CAPAIAN / OUTPUT KERJA PER PEGAWAI</div>
+        <div class="page-break-before" style="font-weight:bold; font-size:11pt; margin-bottom:6px;">IV. RINCIAN CAPAIAN / OUTPUT KERJA PER PEGAWAI</div>
         <table style="width:100%; font-size:9pt; border:1px solid #000; margin-bottom:16px;">
           <thead>
             <tr style="background-color:#f1f5f9;">
@@ -9018,8 +9538,11 @@
           </tbody>
         </table>
 
-        <div style="font-weight:bold; font-size:11pt; margin-bottom:8px;">IV. LAMPIRAN DOKUMENTASI FOTO KEGIATAN &amp; SCREENSHOT HASIL</div>
+        <div style="font-weight:bold; font-size:11pt; margin-bottom:8px;">V. LAMPIRAN DOKUMENTASI FOTO KEGIATAN &amp; SCREENSHOT HASIL</div>
         ${photosHtml}
+
+        <div style="font-weight:bold; font-size:11pt; margin-top:18px; margin-bottom:6px; break-inside:avoid;">VI. DAFTAR PEGAWAI YANG TIDAK MELAKSANAKAN LEMBUR (${(fin.nonParticipants || []).length} ORANG)</div>
+        ${nonParticipantsHtml}
 
         <table style="width:100%; font-size:10.5pt; margin-top:26px; break-inside:avoid;">
           <tr>
@@ -9415,6 +9938,7 @@
 
       const activitiesSummary = [];
       const costRows = [];
+      const dailyReportRows = [];
 
       appState.activities.forEach(act => {
         const fin = computeActivityFinancials(act);
@@ -9450,6 +9974,27 @@
             jumlahBersih: r.bersih
           });
         });
+
+        (fin.dailyReports || []).forEach(dayRep => {
+          dayRep.attendees.forEach(att => {
+            const lg = att.log || {};
+            dailyReportRows.push({
+              nomor: act.nomor,
+              tanggal: dayRep.dateIndo,
+              hari: dayRep.dayName,
+              nama: att.emp.nama,
+              nip: att.emp.nip,
+              gol: att.emp.gol,
+              jamDatang: lg.jamDatang || '',
+              jamPulang: lg.jamPulang || '',
+              jamRiil: lg.realHours || 0,
+              jamDibayar: lg.paidHours || 0,
+              uangLembur: lg.uangLembur || 0,
+              uangMakan: lg.uangMakan || 0,
+              bruto: lg.totalBruto || 0
+            });
+          });
+        });
       });
 
       try {
@@ -9466,7 +10011,8 @@
             rawState: appState,
             employees: appState.employees,
             activities: activitiesSummary,
-            costRows: costRows
+            costRows: costRows,
+            dailyReportRows: dailyReportRows
           })
         });
         const data = await resp.json();
@@ -9870,6 +10416,13 @@
       if (statusEl) statusEl.value = (part && part.status === 'Selesai') ? 'Selesai' : 'Dalam Proses';
       if (outputEl) outputEl.value = part ? (part.output || '') : '';
 
+      const dailyEl = document.getElementById('portalDailyAttendanceContainer');
+      if (dailyEl) {
+        const fin = computeActivityFinancials(act);
+        const finRow = fin.rows.find(r => r.empId === empId) || null;
+        dailyEl.innerHTML = renderDailyAttendanceEditorHtml(empId, act, finRow, 'portal');
+      }
+
       const emp = getEmployeeById(empId);
       const empPhotos = (act.photos || []).filter(ph => ph.empId === empId || (emp && ph.pegawaiName === emp.nama));
       if (listEl) {
@@ -9922,8 +10475,9 @@
       const filesInput = document.getElementById('portalPhotoFilesInput');
       const files = Array.from((filesInput && filesInput.files) || []);
 
-      if (!outputVal && files.length === 0) {
-        showToast('Isi laporan capaian output atau pilih foto dokumentasi terlebih dahulu.', 'warning');
+      const hasAnyAttendance = Array.isArray(part.dailyLogs) && part.dailyLogs.some(l => l.hadir);
+      if (!outputVal && files.length === 0 && !hasAnyAttendance) {
+        showToast('Isi presensi jam datang/pulang, laporan capaian output, atau pilih foto dokumentasi terlebih dahulu.', 'warning');
         return;
       }
 
@@ -9936,6 +10490,15 @@
       try {
         part.output = outputVal;
         part.status = outputVal ? statusVal : part.status;
+        const empObj = getEmployeeById(empId);
+        const empRates = getEmployeeRates(empObj ? empObj.gol : '');
+        const dailyLogs = getParticipantDailyLogs(part, act);
+        part.dailyLogs = dailyLogs;
+        part.dailyLogsUpdatedAt = Date.now();
+        const dailyMetrics = dailyLogs.map(l => computeDailyLogMetrics(l, empRates));
+        part.days = dailyMetrics.filter(m => m.paidHours > 0).length;
+        part.hours = Math.round(dailyMetrics.reduce((s, m) => s + m.paidHours, 0) * 100) / 100;
+        part.dateRange = formatAttendedDatesText(dailyMetrics, part.dateRange);
 
         const now = new Date();
         const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
@@ -9988,6 +10551,11 @@
               empId,
               output: part.output,
               status: part.status,
+              dailyLogs: part.dailyLogs,
+              days: part.days,
+              hours: part.hours,
+              dateRange: part.dateRange,
+              dailyLogsUpdatedAt: part.dailyLogsUpdatedAt,
               newPhotos: empPhotosForSync,
               fallbackActivity: act,
               fallbackRawState: appState
@@ -10102,7 +10670,9 @@
       onPortalEmployeeChange,
       selectPortalEmployeeAndFocus,
       submitEmployeePortalForm,
-      refreshPortalFromSheets
+      refreshPortalFromSheets,
+      updateParticipantDailyLog,
+      refreshLaporanData
     });
 
     let lastCloudPullMs = 0;
