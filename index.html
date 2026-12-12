@@ -3278,7 +3278,6 @@
               <div>
                 <label for="photoDateSelect" class="block font-semibold text-navy-900 mb-1">Tanggal Kegiatan / Foto</label>
                 <select id="photoDateSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500">
-                  <option value="">Umum / Semua Tanggal</option>
                 </select>
               </div>
 
@@ -5329,7 +5328,11 @@
       '    act.photos.forEach(function (ph) { if (ph && ph.id) seen[ph.id] = ph; });',
       '    (ca.photos || []).forEach(function (cph) {',
       '      if (!cph || !cph.id || delPhotoSet[cph.id] || (cph.driveFileId && delPhotoSet[cph.driveFileId])) return;',
+      '      if (!cph.date && act.tanggalMulai) cph.date = act.tanggalMulai;',
       '      if (!seen[cph.id]) { act.photos.push(cph); seen[cph.id] = cph; act.customLaporanHtml = null; }',
+      '    });',
+      '    act.photos.forEach(function (ph) {',
+      '      if (ph && !ph.date && act.tanggalMulai) ph.date = act.tanggalMulai;',
       '    });',
       '  });',
       '  cloudState.activities.forEach(function (ca) {',
@@ -5391,7 +5394,7 @@
       '      }',
       '      const category = fname.indexOf("_Screenshot_Hasil_") !== -1 ? "Screenshot Hasil" : "Foto Kegiatan";',
       '      const dateMatch = fname.match(/_tgl_(\\d{4}-\\d{2}-\\d{2})_/);',
-      '      const photoDate = dateMatch ? dateMatch[1] : "";',
+      '      const photoDate = dateMatch ? dateMatch[1] : (act.tanggalMulai || "");',
       '      const pegawaiName = matchedEmp ? matchedEmp.nama : "Tim Kerja Keseluruhan";',
       '      const empId = matchedEmp ? matchedEmp.id : "ALL";',
       '      const part = matchedEmp ? (act.participants || []).find(function (p) { return p.empId === matchedEmp.id; }) : null;',
@@ -6010,6 +6013,13 @@
         const tLaporan = (act.tanggalLaporan && act.tanggalLaporan >= tSelesai)
           ? act.tanggalLaporan
           : addDaysIso(tSelesai, 1);
+        const actDates = getActivityDateList({ tanggalMulai: tMulai, tanggalSelesai: tSelesai });
+        const firstDate = actDates[0] || tMulai;
+        const normalizedPhotos = (act.photos || []).map(ph => {
+          if (!ph) return ph;
+          const phDate = (ph.date && actDates.includes(ph.date)) ? ph.date : firstDate;
+          return { ...ph, date: phDate };
+        });
         return {
           ...act,
           tanggalMulai: tMulai,
@@ -6022,7 +6032,8 @@
           savedAt: act.savedAt || '',
           customLaporanHtml: act.customLaporanHtml || null,
           notaDocUrl: act.notaDocUrl || '',
-          laporanDocUrl: act.laporanDocUrl || ''
+          laporanDocUrl: act.laporanDocUrl || '',
+          photos: normalizedPhotos
         };
       });
       return parsed;
@@ -6364,7 +6375,10 @@
 
     function renderDailyAttendanceEditorHtml(empId, act, rowFinancials, context = 'admin') {
       const r = rowFinancials;
+      const hideWage = context === 'portal';
       const daily = r ? (r.dailyBreakdown || []) : [];
+      const actDates = getActivityDateList(act);
+      const firstDate = actDates[0] || (act && act.tanggalMulai) || '';
       const empPhotosAll = (act && act.photos ? act.photos : []).filter(
         ph => ph.empId === empId || (r && r.emp && ph.pegawaiName === r.emp.nama)
       );
@@ -6372,7 +6386,10 @@
       const dateCardsHtml = daily.map((d, idx) => {
         const dateLabel = `${getDayNameIndo(d.date)}, ${formatDateShort(d.date)}`;
         const isDisabled = !d.hadir;
-        const datePhotos = empPhotosAll.filter(ph => ph.date === d.date);
+        const datePhotos = empPhotosAll.filter(ph => {
+          const phDate = (ph.date && actDates.includes(ph.date)) ? ph.date : firstDate;
+          return phDate === d.date;
+        });
         const dateThumbsHtml = datePhotos.length === 0
           ? `<span class="text-[10px] text-slate-400 italic">Belum ada foto/screenshot pada ${formatDateShort(d.date)}.</span>`
           : `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1.5">
@@ -6408,9 +6425,11 @@
                 <div class="whitespace-nowrap">
                   ${d.hadir ? `<span class="font-semibold text-slate-600">${d.realHours}j</span> &rarr; <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">${d.paidHours}j</span>` : '<span class="italic text-[10px] text-rose-600 font-semibold">Tidak Hadir</span>'}
                 </div>
+                ${!hideWage ? `
                 <div class="text-right whitespace-nowrap">
                   ${d.hadir ? `<span class="font-bold text-emerald-700">${formatRupiah(d.totalBruto)}</span> <span class="text-[9.5px] text-slate-500">(Lbr ${formatRupiah(d.uangLembur)} + Mkn ${formatRupiah(d.uangMakan)})</span>` : '<span class="text-[10px] text-slate-400">Rp 0</span>'}
                 </div>
+                ` : ''}
               </div>
             </div>
 
@@ -6446,7 +6465,7 @@
               <i class="fa-regular fa-clock text-blue-600 mr-1"></i>Presensi Jam Hadir, Capaian Hasil &amp; Upload Foto Per Tanggal <span class="text-slate-500 font-normal">(Maks. 8 jam/hari; kurang dari 8 jam dihitung riil)</span>
             </span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-              Total: ${r.days} Hari (${r.hours} Jam) • Upah: ${formatRupiah(r.uangLembur)} + Makan: ${formatRupiah(r.uangMakan)}
+              Total: ${r.days} Hari (${r.hours} Jam)${!hideWage ? ` • Upah: ${formatRupiah(r.uangLembur)} + Makan: ${formatRupiah(r.uangMakan)}` : ''}
             </span>
           </div>
           <div class="space-y-2">${dateCardsHtml}</div>
@@ -9104,21 +9123,6 @@
         listEl.innerHTML = fin.rows
           .map((r, idx) => {
             const empPhotos = allPhotos.filter(ph => ph.empId === r.empId || ph.pegawaiName === r.emp.nama);
-            const untaggedPhotos = empPhotos.filter(ph => !ph.date || !actDates.includes(ph.date));
-            const untaggedThumbsHtml = untaggedPhotos.length === 0
-              ? `<span class="text-[11px] text-slate-400 italic">${empPhotos.length > 0 ? 'Seluruh dokumentasi sudah dikelompokkan pada masing-masing tanggal di atas.' : 'Belum ada foto / screenshot umum diunggah.'}</span>`
-              : `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
-                  ${untaggedPhotos.map(ph => `
-                    <div class="relative group rounded-lg border border-slate-200 overflow-hidden bg-slate-100">
-                      <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${escapeAttr(ph.caption)}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-20 object-cover" />
-                      <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
-                      ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File Asli di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
-                      <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
-                        <i class="fa-solid fa-trash-can"></i>
-                      </button>
-                    </div>
-                  `).join('')}
-                </div>`;
 
             return `
               <div class="p-4 hover:bg-slate-50/70 transition space-y-2.5">
@@ -9147,28 +9151,6 @@
                   <label class="block text-[10px] font-semibold text-slate-600 mb-1">Ringkasan Capaian / Output Hasil Kerja Keseluruhan <span class="font-normal text-slate-400">(otomatis dari hasil per tanggal atau edit manual)</span>:</label>
                   <input type="text" value="${escapeAttr(r.output || '')}" onchange="updateParticipantRow('${r.empId}', 'output', this.value)" placeholder="Tuliskan hasil/output konkret yang dicapai..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 bg-white" />
                 </div>
-
-                <!-- General / Untagged Multi-Photo Fallback -->
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-navy-800">
-                      <i class="fa-solid fa-images text-blue-600 mr-1"></i>Dokumentasi Umum / Tanpa Tanggal:
-                    </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>+ Foto Umum</span>
-                        <input type="file" accept="image/*" multiple onchange="handleEmployeeMultiPhotoUpload(event, '${r.empId}', 'Foto Kegiatan', '', 'admin')" class="hidden" />
-                      </label>
-                      <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">
-                        <i class="fa-solid fa-desktop"></i>
-                        <span>+ Screenshot Umum</span>
-                        <input type="file" accept="image/*" multiple onchange="handleEmployeeMultiPhotoUpload(event, '${r.empId}', 'Screenshot Hasil', '', 'admin')" class="hidden" />
-                      </label>
-                    </div>
-                  </div>
-                  ${untaggedThumbsHtml}
-                </div>
               </div>
             `;
           })
@@ -9177,10 +9159,13 @@
 
       const photoDateSel = document.getElementById('photoDateSelect');
       if (photoDateSel) {
-        photoDateSel.innerHTML = `
-          <option value="">Umum / Semua Tanggal</option>
-          ${actDates.map(dt => `<option value="${dt}">${getDayNameIndo(dt)}, ${formatDateShort(dt)}</option>`).join('')}
-        `;
+        const prevPhotoDate = photoDateSel.value;
+        photoDateSel.innerHTML = actDates
+          .map((dt, idx) => `<option value="${dt}">Hari ${idx + 1}: ${getDayNameIndo(dt)}, ${formatDateShort(dt)}</option>`)
+          .join('');
+        if (prevPhotoDate && actDates.includes(prevPhotoDate)) {
+          photoDateSel.value = prevPhotoDate;
+        }
       }
 
       const photoSel = document.getElementById('photoPegawaiSelect');
@@ -9335,7 +9320,8 @@
       const pegawaiName = emp ? emp.nama : 'Tim Kerja Keseluruhan';
       const category = document.getElementById('photoCategorySelect').value;
       const dateSelectEl = document.getElementById('photoDateSelect');
-      const selectedDate = (dateSelectEl && dateSelectEl.value) ? dateSelectEl.value : '';
+      const actDatesList = getActivityDateList(act);
+      const selectedDate = (dateSelectEl && dateSelectEl.value) ? dateSelectEl.value : (actDatesList[0] || act.tanggalMulai);
       const caption = document.getElementById('photoCaptionInput').value.trim();
 
       const now = new Date();
@@ -9559,8 +9545,12 @@
         photosHtml = `<p style="font-style:italic; font-size:10pt;">Tidak ada foto dokumentasi terlampir.</p>`;
       } else {
         const groupedSections = [];
+        const firstActDate = actDates[0] || act.tanggalMulai;
         actDates.forEach((dt, dIdx) => {
-          const dayPhotos = photos.filter(ph => ph.date === dt);
+          const dayPhotos = photos.filter(ph => {
+            const phDate = (ph.date && actDates.includes(ph.date)) ? ph.date : firstActDate;
+            return phDate === dt;
+          });
           if (dayPhotos.length > 0) {
             groupedSections.push(`
               <div style="font-weight:bold; font-size:10pt; margin:8px 0 6px; padding:3px 8px; background-color:#f1f5f9; border:1px solid #000;">
@@ -9570,13 +9560,6 @@
             `);
           }
         });
-        const otherPhotos = photos.filter(ph => !ph.date || !actDates.includes(ph.date));
-        if (otherPhotos.length > 0) {
-          groupedSections.push(`
-            ${groupedSections.length > 0 ? `<div style="font-weight:bold; font-size:10pt; margin:8px 0 6px; padding:3px 8px; background-color:#f8fafc; border:1px solid #000;">Dokumentasi Umum / Keseluruhan (${otherPhotos.length} Foto)</div>` : ''}
-            ${renderPhotoGridBlock(otherPhotos)}
-          `);
-        }
         photosHtml = groupedSections.join('');
       }
 
@@ -10465,11 +10448,10 @@
       if (portalDateSel) {
         const prevDateVal = portalDateSel.value;
         const dates = getActivityDateList(act);
-        portalDateSel.innerHTML = `
-          ${dates.map((dt, idx) => `<option value="${dt}">Hari ${idx + 1}: ${formatDateShort(dt)}</option>`).join('')}
-          <option value="">Umum / Tanpa Tanggal</option>
-        `;
-        if (prevDateVal && (prevDateVal === '' || dates.includes(prevDateVal))) {
+        portalDateSel.innerHTML = dates
+          .map((dt, idx) => `<option value="${dt}">Hari ${idx + 1}: ${formatDateShort(dt)}</option>`)
+          .join('');
+        if (prevDateVal && dates.includes(prevDateVal)) {
           portalDateSel.value = prevDateVal;
         }
       }
@@ -10568,30 +10550,12 @@
       }
 
       const emp = getEmployeeById(empId);
-      const actDates = getActivityDateList(act);
       const empPhotos = (act.photos || []).filter(ph => ph.empId === empId || (emp && ph.pegawaiName === emp.nama));
-      const untaggedPhotos = empPhotos.filter(ph => !ph.date || !actDates.includes(ph.date));
       if (listEl) {
         if (empPhotos.length === 0) {
           listEl.innerHTML = `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-semibold"><i class="fa-solid fa-camera-slash mr-1.5"></i>Belum ada dokumentasi foto/screenshot tersimpan untuk pegawai ini.</div>`;
-        } else if (untaggedPhotos.length === 0) {
-          listEl.innerHTML = `<div class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>Total ${empPhotos.length} file dokumentasi tersimpan dan sudah tertata per tanggal pada kartu di atas.</div>`;
         } else {
-          listEl.innerHTML = `
-            <div class="text-[11px] font-bold text-navy-900">Dokumentasi Lainnya / Umum (${untaggedPhotos.length} File dari total ${empPhotos.length}):</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${untaggedPhotos.map(ph => `
-                <div class="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-100">
-                  <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${escapeAttr(ph.caption || 'Foto')}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
-                  <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
-                  ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
-                  <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
-                </div>
-              `).join('')}
-            </div>
-          `;
+          listEl.innerHTML = `<div class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>Total ${empPhotos.length} file dokumentasi tersimpan dan sudah tertata per tanggal pada kartu di atas.</div>`;
         }
       }
     }
@@ -10619,7 +10583,8 @@
       const outputVal = (document.getElementById('portalEmpOutputInput').value || '').trim();
       const statusVal = document.getElementById('portalEmpStatusSelect').value || 'Dalam Proses';
       const portalDateSel = document.getElementById('portalPhotoDateSelect');
-      const selectedDate = portalDateSel ? portalDateSel.value : '';
+      const portalDatesList = getActivityDateList(act);
+      const selectedDate = (portalDateSel && portalDateSel.value) ? portalDateSel.value : (portalDatesList[0] || act.tanggalMulai);
       const category = document.getElementById('portalPhotoCategorySelect').value || 'Foto Kegiatan';
       const customCaption = (document.getElementById('portalPhotoCaptionInput').value || '').trim();
       const filesInput = document.getElementById('portalPhotoFilesInput');
