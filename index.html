@@ -5263,8 +5263,121 @@
       '    photoObj.driveFileId = file.getId();',
       '    photoObj.driveUrl = file.getUrl();',
       '    photoObj.driveThumbUrl = "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w1000";',
+      '    photoObj.url = photoObj.driveThumbUrl;',
       '  } catch (err) {}',
       '  return photoObj;',
+      '}',
+      '',
+      'function mergeCloudActivities_(incomingState, cloudState, deletedPhotoIds, deletedActivityIds) {',
+      '  if (!cloudState || !Array.isArray(cloudState.activities)) return incomingState;',
+      '  const delPhotoSet = {};',
+      '  (deletedPhotoIds || []).forEach(function (id) { if (id) delPhotoSet[id] = true; });',
+      '  const delActSet = {};',
+      '  (deletedActivityIds || []).forEach(function (id) { if (id) delActSet[id] = true; });',
+      '  const cloudActMap = {};',
+      '  cloudState.activities.forEach(function (ca) { if (ca && ca.id) cloudActMap[ca.id] = ca; });',
+      '  const incActMap = {};',
+      '  (incomingState.activities || []).forEach(function (ia) { if (ia && ia.id) incActMap[ia.id] = ia; });',
+      '  (incomingState.activities || []).forEach(function (act) {',
+      '    const ca = cloudActMap[act.id];',
+      '    if (!ca) return;',
+      '    const cloudPartMap = {};',
+      '    (ca.participants || []).forEach(function (cp) { cloudPartMap[cp.empId] = cp; });',
+      '    (act.participants || []).forEach(function (p) {',
+      '      const cp = cloudPartMap[p.empId];',
+      '      if (!cp) return;',
+      '      if ((!p.output || !String(p.output).trim()) && cp.output && String(cp.output).trim()) { p.output = cp.output; }',
+      '      if (p.status !== "Selesai" && cp.status === "Selesai") { p.status = "Selesai"; }',
+      '    });',
+      '    if (!Array.isArray(act.photos)) act.photos = [];',
+      '    const seen = {};',
+      '    act.photos.forEach(function (ph) { if (ph && ph.id) seen[ph.id] = ph; });',
+      '    (ca.photos || []).forEach(function (cph) {',
+      '      if (!cph || !cph.id || delPhotoSet[cph.id] || (cph.driveFileId && delPhotoSet[cph.driveFileId])) return;',
+      '      if (!seen[cph.id]) { act.photos.push(cph); seen[cph.id] = cph; act.customLaporanHtml = null; }',
+      '    });',
+      '  });',
+      '  cloudState.activities.forEach(function (ca) {',
+      '    if (ca && ca.id && !incActMap[ca.id] && !delActSet[ca.id]) {',
+      '      incomingState.activities.push(ca);',
+      '    }',
+      '  });',
+      '  return incomingState;',
+      '}',
+      '',
+      'function syncDrivePhotosIntoState_(rawState, photoFolderId, deletedPhotoIds) {',
+      '  let changed = false;',
+      '  try {',
+      '    if (!rawState || !Array.isArray(rawState.activities) || rawState.activities.length === 0) return false;',
+      '    const folder = DriveApp.getFolderById(photoFolderId || PHOTO_FOLDER_ID);',
+      '    const delSet = {};',
+      '    (deletedPhotoIds || []).forEach(function (id) { if (id) delSet[id] = true; });',
+      '    (rawState.deletedPhotoIds || []).forEach(function (id) { if (id) delSet[id] = true; });',
+      '    const empEntries = (rawState.employees || []).map(function (emp) {',
+      '      return { emp: emp, safeName: String(emp.nama || "").replace(/[^a-zA-Z0-9_-]+/g, "_") };',
+      '    }).sort(function (a, b) { return b.safeName.length - a.safeName.length; });',
+      '    const actEntries = rawState.activities.map(function (act) {',
+      '      return { act: act, safeNomor: String(act.nomor || "").replace(/[^a-zA-Z0-9_-]+/g, "_") };',
+      '    }).sort(function (a, b) { return b.safeNomor.length - a.safeNomor.length; });',
+      '    const files = folder.getFiles();',
+      '    while (files.hasNext()) {',
+      '      const f = files.next();',
+      '      if (f.isTrashed()) continue;',
+      '      const fname = f.getName() || "";',
+      '      const fid = f.getId();',
+      '      if (delSet[fid]) continue;',
+      '      let matchedActEntry = null;',
+      '      for (let i = 0; i < actEntries.length; i++) {',
+      '        if (actEntries[i].safeNomor && fname.indexOf(actEntries[i].safeNomor + "_") === 0) { matchedActEntry = actEntries[i]; break; }',
+      '      }',
+      '      if (!matchedActEntry) continue;',
+      '      const act = matchedActEntry.act;',
+      '      if (!Array.isArray(act.photos)) act.photos = [];',
+      '      const rest = fname.slice(matchedActEntry.safeNomor.length + 1);',
+      '      let matchedEmp = null;',
+      '      for (let j = 0; j < empEntries.length; j++) {',
+      '        if (empEntries[j].safeName && rest.indexOf(empEntries[j].safeName + "_") === 0) { matchedEmp = empEntries[j].emp; break; }',
+      '      }',
+      '      const idMatch = fname.match(/(photo-[a-zA-Z0-9_-]+?)(?:\\.[a-z0-9]+)?$/i);',
+      '      const photoId = idMatch ? idMatch[1] : ("drive-" + fid);',
+      '      if (delSet[photoId]) continue;',
+      '      const thumbUrl = "https://drive.google.com/thumbnail?id=" + fid + "&sz=w1000";',
+      '      const fileUrl = f.getUrl();',
+      '      const exists = act.photos.find(function (ph) { return ph.id === photoId || ph.driveFileId === fid; });',
+      '      if (exists) {',
+      '        if (!exists.driveFileId || String(exists.url || "").indexOf("data:image/") === 0) {',
+      '          exists.driveFileId = fid;',
+      '          exists.driveUrl = fileUrl;',
+      '          exists.driveThumbUrl = thumbUrl;',
+      '          exists.url = thumbUrl;',
+      '          changed = true;',
+      '        }',
+      '        continue;',
+      '      }',
+      '      const category = fname.indexOf("_Screenshot_Hasil_") !== -1 ? "Screenshot Hasil" : "Foto Kegiatan";',
+      '      const pegawaiName = matchedEmp ? matchedEmp.nama : "Tim Kerja Keseluruhan";',
+      '      const empId = matchedEmp ? matchedEmp.id : "ALL";',
+      '      const part = matchedEmp ? (act.participants || []).find(function (p) { return p.empId === matchedEmp.id; }) : null;',
+      '      const dt = f.getDateCreated ? f.getDateCreated() : new Date();',
+      '      const timestamp = Utilities.formatDate(dt, "Asia/Jakarta", "dd MMM yyyy, HH:mm") + " WIB";',
+      '      try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}',
+      '      act.photos.push({',
+      '        id: photoId,',
+      '        empId: empId,',
+      '        url: thumbUrl,',
+      '        driveFileId: fid,',
+      '        driveUrl: fileUrl,',
+      '        driveThumbUrl: thumbUrl,',
+      '        pegawaiName: pegawaiName,',
+      '        category: category,',
+      '        caption: (part && part.output) ? (category + ": " + part.output) : (category + " pelaksanaan lembur oleh " + pegawaiName),',
+      '        timestamp: timestamp',
+      '      });',
+      '      act.customLaporanHtml = null;',
+      '      changed = true;',
+      '    }',
+      '  } catch (err) {}',
+      '  return changed;',
       '}',
       '',
       'function writeConfigSheet_(ss, rawStateObj) {',
@@ -5353,7 +5466,24 @@
       '      if (!loaded) {',
       '        return jsonOut({ status: "empty", message: "Belum ada data Database_JSON di Spreadsheet." });',
       '      }',
-      '      return jsonOut({ status: "success", rawState: loaded.rawState, updatedAt: loaded.updatedAt });',
+      '      const rawState = loaded.rawState;',
+      '      const photoFolderId = p.photoFolderId || (rawState.integration && rawState.integration.photoFolderId) || PHOTO_FOLDER_ID;',
+      '      const healed = syncDrivePhotosIntoState_(rawState, photoFolderId, rawState.deletedPhotoIds || []);',
+      '      if (healed) {',
+      '        writeJsonChunks_(ss, rawState);',
+      '        writeMonitoringSheet_(ss, rawState);',
+      '        writePhotoSheet_(ss, rawState);',
+      '      }',
+      '      return jsonOut({ status: "success", rawState: rawState, updatedAt: loaded.updatedAt, recoveredFromDrive: healed });',
+      '    }',
+      "    if (action === 'getImageBase64') {",
+      '      const fileId = p.fileId;',
+      '      if (!fileId) return jsonOut({ status: "error", message: "fileId wajib diisi." });',
+      '      const file = DriveApp.getFileById(fileId);',
+      '      const blob = file.getBlob();',
+      '      const b64 = Utilities.base64Encode(blob.getBytes());',
+      '      const mime = blob.getContentType() || "image/jpeg";',
+      '      return jsonOut({ status: "success", dataUrl: "data:" + mime + ";base64," + b64 });',
       '    }',
       "    if (action === 'getDocContent') {",
       '      const docId = p.docId;',
@@ -5436,43 +5566,56 @@
       '      });',
       '    }',
       "    if (payload.action === 'syncDatabase') {",
-      '      const ss = SpreadsheetApp.openById(payload.spreadsheetId || SHEET_ID);',
-      '      const rawState = payload.rawState || {};',
-      '      const photoFolderId = payload.photoFolderId || PHOTO_FOLDER_ID;',
-      '      const backupFolderId = payload.backupFolderId || BACKUP_FOLDER_ID;',
-      '      // Upload semua foto DataURL yang belum tersimpan ke Folder Foto Pegawai di Google Drive',
-      '      (rawState.activities || []).forEach(function (act) {',
-      '        (act.photos || []).forEach(function (ph) {',
-      '          savePhotoDataUrlToDrive_(photoFolderId, ph, act.nomor || "");',
+      '      const lock = LockService.getScriptLock();',
+      '      lock.waitLock(20000);',
+      '      try {',
+      '        const ss = SpreadsheetApp.openById(payload.spreadsheetId || SHEET_ID);',
+      '        let rawState = payload.rawState || {};',
+      '        const photoFolderId = payload.photoFolderId || PHOTO_FOLDER_ID;',
+      '        const backupFolderId = payload.backupFolderId || BACKUP_FOLDER_ID;',
+      '        const delPhotoIds = payload.deletedPhotoIds || rawState.deletedPhotoIds || [];',
+      '        const delActIds = payload.deletedActivityIds || rawState.deletedActivityIds || [];',
+      '        const existingLoaded = readJsonChunks_(ss);',
+      '        if (existingLoaded && existingLoaded.rawState) {',
+      '          rawState = mergeCloudActivities_(rawState, existingLoaded.rawState, delPhotoIds, delActIds);',
+      '        }',
+      '        // Upload semua foto DataURL yang belum tersimpan ke Folder Foto Pegawai di Google Drive & ganti jadi link ringan',
+      '        (rawState.activities || []).forEach(function (act) {',
+      '          (act.photos || []).forEach(function (ph) {',
+      '            savePhotoDataUrlToDrive_(photoFolderId, ph, act.nomor || "");',
+      '          });',
       '        });',
-      '      });',
-      '      // 1. Database_JSON (multi-row chunked agar muat data foto terkompresi >50rb karakter)',
-      '      const updatedAt = writeJsonChunks_(ss, rawState);',
-      '      // 2. Master_Pegawai',
-      '      let sEmp = ss.getSheetByName("Master_Pegawai") || ss.insertSheet("Master_Pegawai");',
-      '      sEmp.clear(); sEmp.appendRow(["No", "ID", "Nama Lengkap", "NIP", "Jabatan", "Golongan", "Status"]);',
-      '      (payload.employees || []).forEach((emp, i) => sEmp.appendRow([i+1, emp.id, emp.nama, emp.nip, emp.jabatan, emp.gol, emp.status]));',
-      '      // 3. Tarif_SBM',
-      '      let sTar = ss.getSheetByName("Tarif_SBM") || ss.insertSheet("Tarif_SBM");',
-      '      sTar.clear(); sTar.appendRow(["Kelompok Golongan", "Uang Lembur / Jam", "Uang Makan / Hari", "PPh 21 (%)"]);',
-      '      const t = (rawState && rawState.tariffs) || {};',
-      '      sTar.appendRow(["PNS Gol. IV", t.gol4Jam || 72000, t.gol4Makan || 41000, t.pphGol4 ?? 15]);',
-      '      sTar.appendRow(["PNS Gol. III & PPPK IX", t.gol3Jam || 60000, t.gol3Makan || 37000, t.pphGol3 ?? 5]);',
-      '      sTar.appendRow(["PNS Gol. II & PPPK V/VII", t.gol2Jam || 48000, t.gol2Makan || 35000, t.pphGol2 ?? 0]);',
-      '      // 4. Daftar_Kegiatan',
-      '      let sAct = ss.getSheetByName("Daftar_Kegiatan") || ss.insertSheet("Daftar_Kegiatan");',
-      '      sAct.clear(); sAct.appendRow(["No", "Nomor Nota Dinas", "Tanggal Nota Dinas", "Tanggal Mulai", "Tanggal Selesai", "Tanggal Laporan", "Uraian Kegiatan", "Jumlah Peserta", "Pejabat Penandatangan", "Link Google Docs Nota", "Link Google Docs Laporan"]);',
-      '      (payload.activities || []).forEach((act, i) => sAct.appendRow([i+1, act.nomor, act.tanggalNotaDinas || "", act.tanggalMulai, act.tanggalSelesai, act.tanggalLaporan || "", act.perihal, act.pesertaCount, act.signerName, act.notaDocUrl || "", act.laporanDocUrl || ""]));',
-      '      // 5. Rincian_Biaya_Lembur',
-      '      let sCost = ss.getSheetByName("Rincian_Biaya_Lembur") || ss.insertSheet("Rincian_Biaya_Lembur");',
-      '      sCost.clear(); sCost.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Golongan", "Tanggal", "Hari", "Jam", "Uang Lembur", "Uang Makan", "Bruto", "Tarif PPh (%)", "Potongan PPh 21", "Jumlah Bersih"]);',
-      '      (payload.costRows || []).forEach(r => sCost.appendRow([r.nomor, r.perihal, r.nama, r.nip, r.gol, r.tanggal, r.hari, r.jam, r.uangLembur, r.uangMakan, r.bruto, r.tarifPph, r.potonganPph, r.jumlahBersih]));',
-      '      // 6. Monitoring_Pegawai, Foto_Pegawai, Config_WebApp & Backup JSON Drive',
-      '      writeMonitoringSheet_(ss, rawState);',
-      '      writePhotoSheet_(ss, rawState);',
-      '      writeConfigSheet_(ss, rawState);',
-      '      const backupRes = writeBackupJsonToDrive_(backupFolderId, rawState, false);',
-      '      return jsonOut({ status: "success", sheetUrl: ss.getUrl(), backupUrl: backupRes.fileUrl || "", rawState: rawState, updatedAt: updatedAt });',
+      '        syncDrivePhotosIntoState_(rawState, photoFolderId, delPhotoIds);',
+      '        // 1. Database_JSON (multi-row chunked agar ringan & anti-tabrakan)',
+      '        const updatedAt = writeJsonChunks_(ss, rawState);',
+      '        // 2. Master_Pegawai',
+      '        let sEmp = ss.getSheetByName("Master_Pegawai") || ss.insertSheet("Master_Pegawai");',
+      '        sEmp.clear(); sEmp.appendRow(["No", "ID", "Nama Lengkap", "NIP", "Jabatan", "Golongan", "Status"]);',
+      '        (payload.employees || []).forEach((emp, i) => sEmp.appendRow([i+1, emp.id, emp.nama, emp.nip, emp.jabatan, emp.gol, emp.status]));',
+      '        // 3. Tarif_SBM',
+      '        let sTar = ss.getSheetByName("Tarif_SBM") || ss.insertSheet("Tarif_SBM");',
+      '        sTar.clear(); sTar.appendRow(["Kelompok Golongan", "Uang Lembur / Jam", "Uang Makan / Hari", "PPh 21 (%)"]);',
+      '        const t = (rawState && rawState.tariffs) || {};',
+      '        sTar.appendRow(["PNS Gol. IV", t.gol4Jam || 72000, t.gol4Makan || 41000, t.pphGol4 ?? 15]);',
+      '        sTar.appendRow(["PNS Gol. III & PPPK IX", t.gol3Jam || 60000, t.gol3Makan || 37000, t.pphGol3 ?? 5]);',
+      '        sTar.appendRow(["PNS Gol. II & PPPK V/VII", t.gol2Jam || 48000, t.gol2Makan || 35000, t.pphGol2 ?? 0]);',
+      '        // 4. Daftar_Kegiatan',
+      '        let sAct = ss.getSheetByName("Daftar_Kegiatan") || ss.insertSheet("Daftar_Kegiatan");',
+      '        sAct.clear(); sAct.appendRow(["No", "Nomor Nota Dinas", "Tanggal Nota Dinas", "Tanggal Mulai", "Tanggal Selesai", "Tanggal Laporan", "Uraian Kegiatan", "Jumlah Peserta", "Pejabat Penandatangan", "Link Google Docs Nota", "Link Google Docs Laporan"]);',
+      '        (payload.activities || []).forEach((act, i) => sAct.appendRow([i+1, act.nomor, act.tanggalNotaDinas || "", act.tanggalMulai, act.tanggalSelesai, act.tanggalLaporan || "", act.perihal, act.pesertaCount, act.signerName, act.notaDocUrl || "", act.laporanDocUrl || ""]));',
+      '        // 5. Rincian_Biaya_Lembur',
+      '        let sCost = ss.getSheetByName("Rincian_Biaya_Lembur") || ss.insertSheet("Rincian_Biaya_Lembur");',
+      '        sCost.clear(); sCost.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Golongan", "Tanggal", "Hari", "Jam", "Uang Lembur", "Uang Makan", "Bruto", "Tarif PPh (%)", "Potongan PPh 21", "Jumlah Bersih"]);',
+      '        (payload.costRows || []).forEach(r => sCost.appendRow([r.nomor, r.perihal, r.nama, r.nip, r.gol, r.tanggal, r.hari, r.jam, r.uangLembur, r.uangMakan, r.bruto, r.tarifPph, r.potonganPph, r.jumlahBersih]));',
+      '        // 6. Monitoring_Pegawai, Foto_Pegawai, Config_WebApp & Backup JSON Drive',
+      '        writeMonitoringSheet_(ss, rawState);',
+      '        writePhotoSheet_(ss, rawState);',
+      '        writeConfigSheet_(ss, rawState);',
+      '        const backupRes = writeBackupJsonToDrive_(backupFolderId, rawState, false);',
+      '        return jsonOut({ status: "success", sheetUrl: ss.getUrl(), backupUrl: backupRes.fileUrl || "", rawState: rawState, updatedAt: updatedAt });',
+      '      } finally {',
+      '        lock.releaseLock();',
+      '      }',
       '    }',
       "    if (payload.action === 'backupJsonToDrive') {",
       '      const backupFolderId = payload.backupFolderId || BACKUP_FOLDER_ID;',
@@ -5513,7 +5656,17 @@
       '        if (!Array.isArray(targetAct.photos)) targetAct.photos = [];',
       '        const delIds = payload.deletedPhotoIds || [];',
       '        if (delIds.length > 0) {',
-      '          targetAct.photos = targetAct.photos.filter(function (ph) { return delIds.indexOf(ph.id) === -1; });',
+      '          if (!Array.isArray(rawState.deletedPhotoIds)) rawState.deletedPhotoIds = [];',
+      '          delIds.forEach(function (id) {',
+      '            if (id && rawState.deletedPhotoIds.indexOf(id) === -1) rawState.deletedPhotoIds.push(id);',
+      '          });',
+      '          targetAct.photos = targetAct.photos.filter(function (ph) {',
+      '            const isDel = delIds.indexOf(ph.id) !== -1 || (ph.driveFileId && delIds.indexOf(ph.driveFileId) !== -1);',
+      '            if (isDel && ph.driveFileId) {',
+      '              try { DriveApp.getFileById(ph.driveFileId).setTrashed(true); } catch (e) {}',
+      '            }',
+      '            return !isDel;',
+      '          });',
       '        }',
       '        const existingMap = {};',
       '        targetAct.photos.forEach(function (ph) { existingMap[ph.id] = ph; });',
@@ -5523,12 +5676,14 @@
       '          if (!existingMap[ph.id]) {',
       '            targetAct.photos.push(ph);',
       '            existingMap[ph.id] = ph;',
-      '          } else if (ph.driveUrl && !existingMap[ph.id].driveUrl) {',
+      '          } else if (ph.driveUrl) {',
       '            existingMap[ph.id].driveFileId = ph.driveFileId;',
       '            existingMap[ph.id].driveUrl = ph.driveUrl;',
       '            existingMap[ph.id].driveThumbUrl = ph.driveThumbUrl;',
+      '            existingMap[ph.id].url = ph.driveThumbUrl || ph.url;',
       '          }',
       '        });',
+      '        syncDrivePhotosIntoState_(rawState, photoFolderId, rawState.deletedPhotoIds || []);',
       '        targetAct.customLaporanHtml = null;',
       '        const updatedAt = writeJsonChunks_(ss, rawState);',
       '        writeMonitoringSheet_(ss, rawState);',
@@ -5752,6 +5907,8 @@
         webAppUrl: rawUrl === PLACEHOLDER_WEBAPP_URL ? '' : rawUrl,
         lastSync: rawUrl && rawUrl !== PLACEHOLDER_WEBAPP_URL ? (integ.lastSync || '') : ''
       };
+      parsed.deletedPhotoIds = Array.isArray(parsed.deletedPhotoIds) ? parsed.deletedPhotoIds : [];
+      parsed.deletedActivityIds = Array.isArray(parsed.deletedActivityIds) ? parsed.deletedActivityIds : [];
       parsed.activities = (parsed.activities || []).map(act => {
         const tMulai = act.tanggalMulai || '2026-11-28';
         const tSelesai = act.tanggalSelesai || tMulai;
@@ -5795,7 +5952,7 @@
     })();
 
     let autoPushTimer = null;
-    function scheduleAutoPushToCloud(delayMs = 2200) {
+    function scheduleAutoPushToCloud(delayMs = 2500) {
       if (isEmployeePortalActive()) return;
       if (typeof isWebAppConfigured !== 'function' || !isWebAppConfigured()) return;
       if (autoPushTimer) clearTimeout(autoPushTimer);
@@ -5805,6 +5962,47 @@
           syncWithGoogleSheets({ silent: true });
         }
       }, delayMs);
+    }
+
+    async function pushEmployeeProgressToCloud(act, empId, opts = {}) {
+      if (!act || !isWebAppConfigured()) return false;
+      const part = (act.participants || []).find(p => p.empId === empId);
+      const empPhotos = (act.photos || []).filter(ph => ph.empId === empId);
+      try {
+        const resp = await fetch(appState.integration.webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submitEmployeeProgress',
+            spreadsheetId: appState.integration.spreadsheetId,
+            photoFolderId: appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID,
+            backupFolderId: appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID,
+            activityId: act.id,
+            empId: empId || '',
+            output: opts.output !== undefined ? opts.output : (part ? part.output : undefined),
+            status: opts.status !== undefined ? opts.status : (part ? part.status : undefined),
+            newPhotos: opts.newPhotos || empPhotos,
+            deletedPhotoIds: opts.deletedPhotoIds || [],
+            fallbackActivity: act,
+            fallbackRawState: appState
+          })
+        });
+        const data = await resp.json();
+        if (data && data.status === 'success' && data.rawState) {
+          const prevActId = appState.activeActivityId;
+          appState = normalizeState(data.rawState);
+          if (prevActId && appState.activities.some(a => a.id === prevActId)) {
+            appState.activeActivityId = prevActId;
+          }
+          saveState({ skipAutoSync: true });
+          renderAllViews();
+          if (isEmployeePortalActive()) renderEmployeePortal(empId);
+          return true;
+        }
+      } catch (e) {
+        console.warn('Atomic employee push fallback:', e);
+      }
+      return false;
     }
 
     function saveState(options = {}) {
@@ -6120,6 +6318,8 @@
         'Hapus Kegiatan Lembur?',
         `Anda yakin ingin menghapus kegiatan "${target ? target.nomor : actId}"? Data perhitungan dan lampiran foto di dalamnya akan dihapus permanen.`,
         () => {
+          if (!Array.isArray(appState.deletedActivityIds)) appState.deletedActivityIds = [];
+          if (!appState.deletedActivityIds.includes(actId)) appState.deletedActivityIds.push(actId);
           appState.activities = appState.activities.filter(a => a.id !== actId);
           if (appState.activeActivityId === actId) {
             appState.activeActivityId = appState.activities[0].id;
@@ -7118,15 +7318,20 @@
       }
       if (isOutputOrStatus) {
         act.customLaporanHtml = null;
+        saveState({ skipAutoSync: true });
+        renderKegiatanAndFoto();
+        renderDashboard();
+        if (isWebAppConfigured()) {
+          pushEmployeeProgressToCloud(act, empId, {
+            output: p.output,
+            status: p.status,
+            newPhotos: act.photos ? act.photos.filter(ph => ph.empId === empId) : []
+          });
+        }
       } else {
         act.customNotaHtml = null;
         act.customLaporanHtml = null;
-      }
-      saveState();
-      if (isOutputOrStatus) {
-        renderKegiatanAndFoto();
-        renderDashboard();
-      } else {
+        saveState();
         renderCostCalculationTable();
       }
     }
@@ -7501,6 +7706,17 @@
         }
       }
 
+      if (isWebAppConfigured()) {
+        const imgs = Array.from(clone.querySelectorAll('img'));
+        for (const img of imgs) {
+          const driveId = extractDriveFileIdFromImg(img);
+          if (driveId) {
+            const b64 = await fetchDriveImageDataUrl(driveId);
+            if (b64) img.setAttribute('src', b64);
+          }
+        }
+      }
+
       return `
         <html xmlns:v="urn:schemas-microsoft-com:vml"
               xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -7678,9 +7894,41 @@
       return { bytes, ext };
     }
 
+    function extractDriveFileIdFromImg(imgEl) {
+      if (!imgEl) return '';
+      const attrId = imgEl.getAttribute('data-drive-id');
+      if (attrId) return attrId.trim();
+      const src = imgEl.getAttribute('src') || '';
+      const m1 = src.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m1 && src.includes('drive.google.com')) return m1[1];
+      const m2 = src.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m2 && (src.includes('drive.google.com') || src.includes('googleusercontent.com'))) return m2[1];
+      return '';
+    }
+
+    const driveImageDataUrlCache = new Map();
+    async function fetchDriveImageDataUrl(fileId) {
+      if (!fileId || !isWebAppConfigured()) return '';
+      if (driveImageDataUrlCache.has(fileId)) return driveImageDataUrlCache.get(fileId);
+      try {
+        const resp = await fetch(`${appState.integration.webAppUrl}?action=getImageBase64&fileId=${encodeURIComponent(fileId)}`);
+        const data = await resp.json();
+        if (data && data.status === 'success' && data.dataUrl) {
+          driveImageDataUrlCache.set(fileId, data.dataUrl);
+          return data.dataUrl;
+        }
+      } catch (e) {}
+      return '';
+    }
+
     function imageElementToBytesPromise(imgEl) {
-      return new Promise(resolve => {
-        const src = imgEl.getAttribute('src') || '';
+      return new Promise(async resolve => {
+        let src = imgEl.getAttribute('src') || '';
+        const driveId = extractDriveFileIdFromImg(imgEl);
+        if (driveId && !src.startsWith('data:image/')) {
+          const fetched = await fetchDriveImageDataUrl(driveId);
+          if (fetched) src = fetched;
+        }
         if (src.startsWith('data:image/png;base64,') || src.startsWith('data:image/jpeg;base64,')) {
           const parsed = dataUrlToUint8Array(src);
           const w = imgEl.naturalWidth || parseInt(imgEl.getAttribute('width'), 10) || 200;
@@ -8313,7 +8561,7 @@
               : `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
                   ${empPhotos.map(ph => `
                     <div class="relative group rounded-lg border border-slate-200 overflow-hidden bg-slate-100">
-                      <img src="${ph.url}" alt="${ph.caption}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-20 object-cover" />
+                      <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-20 object-cover" />
                       <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
                       ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File Asli di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
                       <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
@@ -8397,7 +8645,7 @@
           .map(ph => `
             <div class="group relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col">
               <div class="aspect-video bg-navy-900 overflow-hidden relative">
-                <img src="${ph.url}" alt="${ph.caption}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Dokumentasi+Lembur+BPS'" class="w-full h-full object-cover" />
+                <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Dokumentasi+Lembur+BPS'" class="w-full h-full object-cover" />
                 <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-bold">${ph.category || 'Foto Kegiatan'}</span>
                 ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Buka Foto di Google Drive" class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-600/90 hover:bg-emerald-700 text-white text-[10px] font-bold shadow"><i class="fa-brands fa-google-drive mr-1"></i>Drive</a>` : ''}
                 <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs flex items-center justify-center shadow cursor-pointer">
@@ -8482,8 +8730,11 @@
       renderKegiatanAndFoto();
       renderDashboard();
       if (isWebAppConfigured() && addedPhotos.length > 0) {
-        showToast(`Mengunggah ${addedPhotos.length} foto ${pegawaiName} ke Google Drive...`, 'info');
-        syncWithGoogleSheets({ silent: true });
+        showToast(`Mengunggah ${addedPhotos.length} foto ${pegawaiName} ke Google Drive & Monitoring...`, 'info');
+        const synced = await pushEmployeeProgressToCloud(act, empId, { newPhotos: addedPhotos });
+        if (synced) {
+          showToast(`${addedPhotos.length} foto ${pegawaiName} berhasil tersimpan di Folder Foto Drive & Monitoring!`, 'success');
+        }
       } else {
         showToast(`Berhasil menambahkan ${files.length} ${category.toLowerCase()} untuk ${pegawaiName}!`, 'success');
       }
@@ -8521,19 +8772,22 @@
       const now = new Date();
       const timestamp = `${formatDateShort(act.tanggalMulai)}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
 
+      const addedPhotos = [];
       if (!Array.isArray(act.photos)) act.photos = [];
       for (let i = 0; i < files.length; i++) {
         const dataUrl = await compressImageFileToDataUrl(files[i], 760, 0.72);
         if (!dataUrl) continue;
-        act.photos.push({
-          id: 'photo-' + Date.now() + '-' + i,
+        const phObj = {
+          id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
           empId: selectedEmpId,
           url: dataUrl,
           pegawaiName,
           category,
           caption,
           timestamp
-        });
+        };
+        act.photos.push(phObj);
+        addedPhotos.push(phObj);
       }
 
       fileInput.value = '';
@@ -8542,24 +8796,40 @@
       saveState({ skipAutoSync: true });
       renderKegiatanAndFoto();
       renderDashboard();
-      if (isWebAppConfigured()) {
-        showToast(`${files.length} file dokumentasi ditambahkan & diunggah otomatis ke Folder Foto Google Drive...`, 'info');
-        syncWithGoogleSheets({ silent: true });
+      if (isWebAppConfigured() && addedPhotos.length > 0) {
+        showToast(`${files.length} file dokumentasi diunggah ke Folder Foto Google Drive...`, 'info');
+        const synced = await pushEmployeeProgressToCloud(act, selectedEmpId, { newPhotos: addedPhotos });
+        if (synced) {
+          showToast(`${files.length} file dokumentasi tersimpan di Google Drive & Laporan Akhir!`, 'success');
+        }
       } else {
         showToast(`${files.length} file dokumentasi berhasil ditambahkan ke galeri & laporan akhir.`, 'success');
       }
     }
 
-    function deleteActivityPhoto(photoId) {
+    async function deleteActivityPhoto(photoId) {
       const act = getActiveActivity();
       if (!act) return;
+      const targetPh = (act.photos || []).find(p => p.id === photoId);
+      const delIds = [photoId];
+      if (targetPh && targetPh.driveFileId) delIds.push(targetPh.driveFileId);
+      if (!Array.isArray(appState.deletedPhotoIds)) appState.deletedPhotoIds = [];
+      delIds.forEach(id => {
+        if (id && !appState.deletedPhotoIds.includes(id)) appState.deletedPhotoIds.push(id);
+      });
       act.photos = (act.photos || []).filter(p => p.id !== photoId);
       act.customLaporanHtml = null;
-      saveState();
+      saveState({ skipAutoSync: true });
       renderKegiatanAndFoto();
       renderDashboard();
       if (isEmployeePortalActive()) renderEmployeePortal();
       showToast('Foto dokumentasi dihapus.', 'info');
+      if (isWebAppConfigured()) {
+        await pushEmployeeProgressToCloud(act, targetPh ? targetPh.empId : '', {
+          newPhotos: [],
+          deletedPhotoIds: delIds
+        });
+      }
     }
 
     // ==================== TAB 5: LAPORAN AKHIR LEMBUR ====================
@@ -8609,7 +8879,7 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
             ${photos.map((ph, idx) => `
               <div style="border:1px solid #000; padding:8px; break-inside:avoid;">
-                <img src="${ph.url}" alt="${ph.caption}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Foto+Dokumentasi+${idx + 1}'" style="width:100%; height:165px; object-fit:cover; border:1px solid #cbd5e1;" />
+                <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Foto+Dokumentasi+${idx + 1}'" style="width:100%; height:165px; object-fit:cover; border:1px solid #cbd5e1;" />
                 <div style="font-size:9.5pt; font-weight:bold; margin-top:5px;">[${ph.category || 'Foto Kegiatan'}] ${ph.caption}</div>
                 <div style="font-size:8.5pt; color:#334155;">Pegawai: ${ph.pegawaiName} | ${ph.timestamp}</div>
               </div>
@@ -9146,6 +9416,8 @@
             spreadsheetId: appState.integration.spreadsheetId,
             photoFolderId: appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID,
             backupFolderId: appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID,
+            deletedPhotoIds: appState.deletedPhotoIds || [],
+            deletedActivityIds: appState.deletedActivityIds || [],
             rawState: appState,
             employees: appState.employees,
             activities: activitiesSummary,
@@ -9155,7 +9427,11 @@
         const data = await resp.json();
         if (data && data.status === 'success') {
           if (data.rawState) {
+            const activeId = appState.activeActivityId;
             appState = normalizeState(data.rawState);
+            if (activeId && appState.activities.some(a => a.id === activeId)) {
+              appState.activeActivityId = activeId;
+            }
           }
           appState.integration.lastSync = new Date().toLocaleString('id-ID', { hour12: false });
           saveState({ skipAutoSync: true });
@@ -9216,7 +9492,8 @@
       // 1. Try Apps Script Web App if configured
       if (isWebAppConfigured()) {
         try {
-          const resp = await fetch(`${appState.integration.webAppUrl}?action=loadDatabase&spreadsheetId=${encodeURIComponent(appState.integration.spreadsheetId)}`);
+          const photoFolder = appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID;
+          const resp = await fetch(`${appState.integration.webAppUrl}?action=loadDatabase&spreadsheetId=${encodeURIComponent(appState.integration.spreadsheetId)}&photoFolderId=${encodeURIComponent(photoFolder)}`);
           const data = await resp.json();
           if (data && data.status === 'success' && data.rawState) {
             const activeAct = appState.activeActivityId;
@@ -9555,7 +9832,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               ${empPhotos.map(ph => `
                 <div class="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-100">
-                  <img src="${ph.url}" alt="${ph.caption || 'Foto'}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
+                  <img src="${ph.url}" referrerpolicy="no-referrer" data-drive-id="${ph.driveFileId || ''}" alt="${ph.caption || 'Foto'}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
                   <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
                   ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
                   <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
