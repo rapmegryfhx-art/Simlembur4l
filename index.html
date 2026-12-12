@@ -227,8 +227,13 @@
             <span>BPS Kabupaten Empat Lawang — Provinsi Sumatera Selatan</span>
           </div>
           <h2 class="text-xl font-bold text-navy-900">Ringkasan Administrasi &amp; Realisasi Lembur</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Terhubung dengan Database Spreadsheet <a id="dashboardSheetLink" href="https://docs.google.com/spreadsheets/d/1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-semibold">SIM Lembur</a> &amp; Folder Drive <a id="dashboardDriveLink" href="https://drive.google.com/drive/folders/1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline font-semibold">Nota Dinas &amp; Laporan</a>.
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Terhubung otomatis:
+            <a id="dashboardSheetLink" href="https://docs.google.com/spreadsheets/d/1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8/edit?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-semibold">Database Sheets</a> •
+            <a id="dashboardPhotoLink" href="https://drive.google.com/drive/folders/1SZHRRt2zZRl5OGcdYNo3KUGnV1GpIKWZ?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline font-semibold">Foto Pegawai</a> •
+            <a id="dashboardDriveLink" href="https://drive.google.com/drive/folders/1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline font-semibold">Nota Dinas</a> •
+            <a id="dashboardLaporanLink" href="https://drive.google.com/drive/folders/1UZt9jkLfDJacKgUSiBYLSMRvIn4BD78f?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline font-semibold">Laporan Lembur</a> •
+            <a id="dashboardBackupLink" href="https://drive.google.com/drive/folders/1pjYYUbzWo65tpHxxHZJ9uFoXMcNkL9-L?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-amber-700 underline font-semibold">Backup JSON</a>.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -244,9 +249,13 @@
             <i class="fa-solid fa-cloud-arrow-down text-teal-600"></i>
             <span>Muat dari Spreadsheet</span>
           </button>
+          <button type="button" onclick="backupJsonToGoogleDrive()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold border border-amber-200 transition cursor-pointer">
+            <i class="fa-brands fa-google-drive text-amber-600"></i>
+            <span>Backup JSON ke Drive</span>
+          </button>
           <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition cursor-pointer">
             <i class="fa-solid fa-download text-slate-500"></i>
-            <span>Backup JSON</span>
+            <span>Unduh JSON</span>
           </button>
           <button type="button" onclick="confirmResetDefault()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold border border-amber-200 transition cursor-pointer">
             <i class="fa-solid fa-rotate-left text-amber-600"></i>
@@ -2220,6 +2229,10 @@
               <i class="fa-solid fa-up-right-from-square"></i>
               <span>Buka Portal Pegawai</span>
             </button>
+            <a id="tab4PhotoFolderLink" href="https://drive.google.com/drive/folders/1SZHRRt2zZRl5OGcdYNo3KUGnV1GpIKWZ?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+              <i class="fa-brands fa-google-drive"></i>
+              <span>Folder Foto Drive</span>
+            </a>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
@@ -3351,9 +3364,9 @@
               <i class="fa-solid fa-cloud-arrow-down"></i>
               <span>Tarik dari Google Docs</span>
             </button>
-            <a id="openDriveFolderLinkLaporan" href="https://drive.google.com/drive/folders/1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition">
+            <a id="openDriveFolderLinkLaporan" href="https://drive.google.com/drive/folders/1UZt9jkLfDJacKgUSiBYLSMRvIn4BD78f?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition">
               <i class="fa-solid fa-folder-open"></i>
-              <span>Buka Folder Drive</span>
+              <span>Folder Laporan Drive</span>
             </a>
             <button type="button" onclick="downloadLaporanAsDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
               <i class="fa-solid fa-file-word"></i>
@@ -4819,20 +4832,41 @@
                 Uji Koneksi
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="font-semibold text-navy-900">Google Spreadsheet ID / URL</label>
-                  <a id="settingsSheetLink" href="https://docs.google.com/spreadsheets/d/1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 underline font-semibold">Buka Sheet</a>
+                  <label class="font-semibold text-navy-900">Spreadsheet Database ID</label>
+                  <a id="settingsSheetLink" href="https://docs.google.com/spreadsheets/d/1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8/edit?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 underline font-semibold">Buka Sheet</a>
                 </div>
                 <input type="text" id="setSheetId" onchange="updateIntegrationField('spreadsheetId', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]">
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="font-semibold text-navy-900">Google Drive Folder ID / URL (Google Docs)</label>
-                  <a id="settingsDriveLink" href="https://drive.google.com/drive/folders/1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-emerald-700 underline font-semibold">Buka Folder</a>
+                  <label class="font-semibold text-navy-900">Folder Foto Pegawai ID</label>
+                  <a id="settingsPhotoFolderLink" href="https://drive.google.com/drive/folders/1SZHRRt2zZRl5OGcdYNo3KUGnV1GpIKWZ?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-700 underline font-semibold">Buka Folder</a>
+                </div>
+                <input type="text" id="setPhotoFolderId" onchange="updateIntegrationField('photoFolderId', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]">
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-semibold text-navy-900">Folder Nota Dinas ID</label>
+                  <a id="settingsDriveLink" href="https://drive.google.com/drive/folders/1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-[11px] text-emerald-700 underline font-semibold">Buka Folder</a>
                 </div>
                 <input type="text" id="setDriveFolderId" onchange="updateIntegrationField('driveFolderId', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]">
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-semibold text-navy-900">Folder Laporan Lembur ID</label>
+                  <a id="settingsLaporanFolderLink" href="https://drive.google.com/drive/folders/1UZt9jkLfDJacKgUSiBYLSMRvIn4BD78f?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-[11px] text-teal-700 underline font-semibold">Buka Folder</a>
+                </div>
+                <input type="text" id="setLaporanFolderId" onchange="updateIntegrationField('laporanFolderId', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]">
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-semibold text-navy-900">Folder Backup JSON ID</label>
+                  <a id="settingsBackupFolderLink" href="https://drive.google.com/drive/folders/1pjYYUbzWo65tpHxxHZJ9uFoXMcNkL9-L?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-700 underline font-semibold">Buka Folder</a>
+                </div>
+                <input type="text" id="setBackupFolderId" onchange="updateIntegrationField('backupFolderId', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]">
               </div>
             </div>
             <div>
@@ -4864,6 +4898,10 @@
               <p class="text-slate-600 leading-relaxed">
                 Seluruh perubahan tersimpan otomatis di peramban Anda. Gunakan fitur <strong>Unduh Backup JSON</strong> secara berkala untuk mengamankan arsip atau memindahkan data ke komputer bendahara/PPK lainnya.
               </p>
+              <button type="button" onclick="backupJsonToGoogleDrive()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-sm transition cursor-pointer">
+                <i class="fa-brands fa-google-drive"></i>
+                <span>Simpan Backup JSON ke Google Drive</span>
+              </button>
               <button type="button" onclick="exportBackupJSON()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow-sm transition cursor-pointer">
                 <i class="fa-solid fa-file-export"></i>
                 <span>Unduh Backup JSON (.json)</span>
@@ -4906,6 +4944,14 @@
             <span>Ke Aplikasi Admin</span>
           </button>
         </div>
+      </div>
+      <!-- Standalone Folder Links Info inside Portal -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1">
+        <span class="text-slate-500">Foto hasil upload otomatis masuk ke Folder Drive Foto Pegawai &amp; terhubung ke Laporan Akhir Admin.</span>
+        <a id="portalPhotoFolderLink" href="https://drive.google.com/drive/folders/1SZHRRt2zZRl5OGcdYNo3KUGnV1GpIKWZ?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-indigo-700 hover:text-indigo-900 font-bold underline">
+          <i class="fa-brands fa-google-drive"></i>
+          <span>Lihat Folder Foto Pegawai (Drive)</span>
+        </a>
       </div>
       <div id="portalSyncStatusNotice" class="text-[11px] rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600"></div>
     </div>
@@ -5097,7 +5143,11 @@
 
     const STORAGE_KEY = 'sim_lembur_bps_16110_v27';
     const DEFAULT_SPREADSHEET_ID = '1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8';
-    const DEFAULT_DRIVE_FOLDER_ID = '1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse';
+    const DEFAULT_DRIVE_FOLDER_ID = '1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse'; // Folder Nota Dinas
+    const DEFAULT_LAPORAN_FOLDER_ID = '1UZt9jkLfDJacKgUSiBYLSMRvIn4BD78f'; // Folder Laporan Lembur
+    const DEFAULT_PHOTO_FOLDER_ID = '1SZHRRt2zZRl5OGcdYNo3KUGnV1GpIKWZ'; // Folder Foto Pegawai
+    const DEFAULT_BACKUP_FOLDER_ID = '1pjYYUbzWo65tpHxxHZJ9uFoXMcNkL9-L'; // Folder Backup JSON
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwEAQR2GCWm_oZbYXDiaPD704K6PB_mHibSjMkOVO1ZAJ9LOuJQ7r_GLWMc7GKKIPg/exec';
     const PLACEHOLDER_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx-simlembur-bps16110/exec';
     const BPS_LOGO_DATA_URL = 'data:image/png;base64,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';
 
@@ -5144,20 +5194,26 @@
 
     const APPS_SCRIPT_TEMPLATE = [
       '// Google Apps Script (Code.gs) - SIM-LEMBUR BPS Kabupaten Empat Lawang',
-      '// Spreadsheet SIM Lembur & Folder Google Docs Nota Dinas / Laporan Akhir',
-      "const FOLDER_ID = '1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse';",
+      '// Database Sheets, Foto Pegawai, Nota Dinas, Laporan Lembur & Backup JSON',
       "const SHEET_ID = '1rVt5LA4J-abF0MGoQRwFE_Q5Zsx_tUafne8GYy9HFL8';",
+      "const FOLDER_ID = '1ZHT-LtvAVJBHH5vRkKt2JCnu6vCPuuse'; // Folder Nota Dinas",
+      "const LAPORAN_FOLDER_ID = '1UZt9jkLfDJacKgUSiBYLSMRvIn4BD78f'; // Folder Laporan Lembur",
+      "const PHOTO_FOLDER_ID = '1SZHRRt2zZRl5OGcdYNo3KUGnV1GpIKWZ'; // Folder Foto Pegawai",
+      "const BACKUP_FOLDER_ID = '1pjYYUbzWo65tpHxxHZJ9uFoXMcNkL9-L'; // Folder Backup JSON",
       '',
-      '// Jalankan fungsi ini 1x di Editor Apps Script (pilih setupIzinGoogle -> Run) agar izin tulis Drive aktif!',
+      '// Jalankan fungsi ini 1x di Editor Apps Script (pilih setupIzinGoogle -> Run) agar izin tulis Drive & Sheets aktif!',
       'function setupIzinGoogle() {',
       '  const ss = SpreadsheetApp.openById(SHEET_ID);',
-      '  const folder = DriveApp.getFolderById(FOLDER_ID);',
+      '  const fNota = DriveApp.getFolderById(FOLDER_ID);',
+      '  const fLap = DriveApp.getFolderById(LAPORAN_FOLDER_ID);',
+      '  const fFoto = DriveApp.getFolderById(PHOTO_FOLDER_ID);',
+      '  const fBack = DriveApp.getFolderById(BACKUP_FOLDER_ID);',
       '  // Memicu scope tulis penuh Google Drive (https://www.googleapis.com/auth/drive)',
       '  if (false) {',
       '    const tmp = DriveApp.createFile("_scope_check.txt", "ok");',
       '    tmp.setTrashed(true);',
       '  }',
-      '  Logger.log("OK! Sheet: " + ss.getName() + " | Folder: " + folder.getName());',
+      '  Logger.log("OK! Sheet: " + ss.getName() + " | Nota: " + fNota.getName() + " | Laporan: " + fLap.getName() + " | Foto: " + fFoto.getName() + " | Backup: " + fBack.getName());',
       '}',
       '',
       'function jsonOut(obj) {',
@@ -5185,6 +5241,84 @@
       '  const rawStr = rows.map(function (r) { return String(r[1] || ""); }).join("");',
       '  if (!rawStr) return null;',
       '  return { rawState: JSON.parse(rawStr), updatedAt: rows[0][0] || "" };',
+      '}',
+      '',
+      'function savePhotoDataUrlToDrive_(photoFolderId, photoObj, nomorSurat) {',
+      '  try {',
+      '    if (!photoObj || !photoObj.url || String(photoObj.url).indexOf("data:image/") !== 0) return photoObj;',
+      '    if (photoObj.driveFileId && photoObj.driveUrl) return photoObj;',
+      '    const parts = String(photoObj.url).split(",");',
+      '    if (parts.length < 2) return photoObj;',
+      '    const mimeMatch = parts[0].match(/data:([^;]+);base64/i);',
+      '    const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";',
+      '    const ext = mimeType.indexOf("png") !== -1 ? "png" : "jpg";',
+      '    const safeNomor = String(nomorSurat || "Lembur").replace(/[^a-zA-Z0-9_-]+/g, "_");',
+      '    const safeName = String(photoObj.pegawaiName || photoObj.empId || "Pegawai").replace(/[^a-zA-Z0-9_-]+/g, "_");',
+      '    const safeCat = String(photoObj.category || "Foto").replace(/[^a-zA-Z0-9_-]+/g, "_");',
+      '    const fileName = safeNomor + "_" + safeName + "_" + safeCat + "_" + photoObj.id + "." + ext;',
+      '    const folder = DriveApp.getFolderById(photoFolderId || PHOTO_FOLDER_ID);',
+      '    const blob = Utilities.newBlob(Utilities.base64Decode(parts[1]), mimeType, fileName);',
+      '    const file = folder.createFile(blob);',
+      '    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}',
+      '    photoObj.driveFileId = file.getId();',
+      '    photoObj.driveUrl = file.getUrl();',
+      '    photoObj.driveThumbUrl = "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w1000";',
+      '  } catch (err) {}',
+      '  return photoObj;',
+      '}',
+      '',
+      'function writeConfigSheet_(ss, rawStateObj) {',
+      '  const integ = (rawStateObj && rawStateObj.integration) || {};',
+      '  let sCfg = ss.getSheetByName("Config_WebApp") || ss.insertSheet("Config_WebApp");',
+      '  sCfg.clear();',
+      '  sCfg.appendRow(["Terakhir_Diperbarui", "WebApp_URL", "Spreadsheet_ID", "Nota_Folder_ID", "Laporan_Folder_ID", "Foto_Folder_ID", "Backup_Folder_ID"]);',
+      '  sCfg.appendRow([',
+      '    new Date().toISOString(),',
+      '    integ.webAppUrl || "",',
+      '    integ.spreadsheetId || SHEET_ID,',
+      '    integ.driveFolderId || FOLDER_ID,',
+      '    integ.laporanFolderId || LAPORAN_FOLDER_ID,',
+      '    integ.photoFolderId || PHOTO_FOLDER_ID,',
+      '    integ.backupFolderId || BACKUP_FOLDER_ID',
+      '  ]);',
+      '}',
+      '',
+      'function writePhotoSheet_(ss, rawStateObj) {',
+      '  let sPh = ss.getSheetByName("Foto_Pegawai") || ss.insertSheet("Foto_Pegawai");',
+      '  sPh.clear();',
+      '  sPh.appendRow(["Nomor Nota Dinas", "ID Foto", "Nama Pegawai", "Kategori", "Keterangan", "Waktu", "Link Foto Google Drive"]);',
+      '  ((rawStateObj && rawStateObj.activities) || []).forEach(function (act) {',
+      '    (act.photos || []).forEach(function (ph) {',
+      '      sPh.appendRow([act.nomor || "", ph.id || "", ph.pegawaiName || ph.empId || "", ph.category || "", ph.caption || "", ph.timestamp || "", ph.driveUrl || ph.url || ""]);',
+      '    });',
+      '  });',
+      '}',
+      '',
+      'function writeBackupJsonToDrive_(backupFolderId, rawStateObj, createSnapshot) {',
+      '  try {',
+      '    const folder = DriveApp.getFolderById(backupFolderId || BACKUP_FOLDER_ID);',
+      '    const jsonText = JSON.stringify(rawStateObj || {}, null, 2);',
+      '    const latestName = "Backup_SIM_LEMBUR_BPS16110_Latest.json";',
+      '    const existing = folder.getFilesByName(latestName);',
+      '    let latestFile;',
+      '    if (existing.hasNext()) {',
+      '      latestFile = existing.next();',
+      '      latestFile.setContent(jsonText);',
+      '    } else {',
+      '      latestFile = folder.createFile(latestName, jsonText, MimeType.PLAIN_TEXT);',
+      '    }',
+      '    try { latestFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}',
+      '    let snapshotUrl = "";',
+      '    if (createSnapshot) {',
+      '      const stamp = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd_HHmmss");',
+      '      const snapFile = folder.createFile("Backup_SIM_LEMBUR_" + stamp + ".json", jsonText, MimeType.PLAIN_TEXT);',
+      '      try { snapFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}',
+      '      snapshotUrl = snapFile.getUrl();',
+      '    }',
+      '    return { fileId: latestFile.getId(), fileUrl: latestFile.getUrl(), snapshotUrl: snapshotUrl };',
+      '  } catch (err) {',
+      '    return { error: err.toString() };',
+      '  }',
       '}',
       '',
       'function writeMonitoringSheet_(ss, rawStateObj) {',
@@ -5303,8 +5437,17 @@
       '    }',
       "    if (payload.action === 'syncDatabase') {",
       '      const ss = SpreadsheetApp.openById(payload.spreadsheetId || SHEET_ID);',
+      '      const rawState = payload.rawState || {};',
+      '      const photoFolderId = payload.photoFolderId || PHOTO_FOLDER_ID;',
+      '      const backupFolderId = payload.backupFolderId || BACKUP_FOLDER_ID;',
+      '      // Upload semua foto DataURL yang belum tersimpan ke Folder Foto Pegawai di Google Drive',
+      '      (rawState.activities || []).forEach(function (act) {',
+      '        (act.photos || []).forEach(function (ph) {',
+      '          savePhotoDataUrlToDrive_(photoFolderId, ph, act.nomor || "");',
+      '        });',
+      '      });',
       '      // 1. Database_JSON (multi-row chunked agar muat data foto terkompresi >50rb karakter)',
-      '      const updatedAt = writeJsonChunks_(ss, payload.rawState || {});',
+      '      const updatedAt = writeJsonChunks_(ss, rawState);',
       '      // 2. Master_Pegawai',
       '      let sEmp = ss.getSheetByName("Master_Pegawai") || ss.insertSheet("Master_Pegawai");',
       '      sEmp.clear(); sEmp.appendRow(["No", "ID", "Nama Lengkap", "NIP", "Jabatan", "Golongan", "Status"]);',
@@ -5312,7 +5455,7 @@
       '      // 3. Tarif_SBM',
       '      let sTar = ss.getSheetByName("Tarif_SBM") || ss.insertSheet("Tarif_SBM");',
       '      sTar.clear(); sTar.appendRow(["Kelompok Golongan", "Uang Lembur / Jam", "Uang Makan / Hari", "PPh 21 (%)"]);',
-      '      const t = (payload.rawState && payload.rawState.tariffs) || {};',
+      '      const t = (rawState && rawState.tariffs) || {};',
       '      sTar.appendRow(["PNS Gol. IV", t.gol4Jam || 72000, t.gol4Makan || 41000, t.pphGol4 ?? 15]);',
       '      sTar.appendRow(["PNS Gol. III & PPPK IX", t.gol3Jam || 60000, t.gol3Makan || 37000, t.pphGol3 ?? 5]);',
       '      sTar.appendRow(["PNS Gol. II & PPPK V/VII", t.gol2Jam || 48000, t.gol2Makan || 35000, t.pphGol2 ?? 0]);',
@@ -5324,22 +5467,41 @@
       '      let sCost = ss.getSheetByName("Rincian_Biaya_Lembur") || ss.insertSheet("Rincian_Biaya_Lembur");',
       '      sCost.clear(); sCost.appendRow(["Nomor Nota Dinas", "Kegiatan", "Nama Pegawai", "NIP", "Golongan", "Tanggal", "Hari", "Jam", "Uang Lembur", "Uang Makan", "Bruto", "Tarif PPh (%)", "Potongan PPh 21", "Jumlah Bersih"]);',
       '      (payload.costRows || []).forEach(r => sCost.appendRow([r.nomor, r.perihal, r.nama, r.nip, r.gol, r.tanggal, r.hari, r.jam, r.uangLembur, r.uangMakan, r.bruto, r.tarifPph, r.potonganPph, r.jumlahBersih]));',
-      '      // 6. Monitoring_Pegawai',
-      '      writeMonitoringSheet_(ss, payload.rawState || {});',
-      '      return jsonOut({ status: "success", sheetUrl: ss.getUrl(), updatedAt: updatedAt });',
+      '      // 6. Monitoring_Pegawai, Foto_Pegawai, Config_WebApp & Backup JSON Drive',
+      '      writeMonitoringSheet_(ss, rawState);',
+      '      writePhotoSheet_(ss, rawState);',
+      '      writeConfigSheet_(ss, rawState);',
+      '      const backupRes = writeBackupJsonToDrive_(backupFolderId, rawState, false);',
+      '      return jsonOut({ status: "success", sheetUrl: ss.getUrl(), backupUrl: backupRes.fileUrl || "", rawState: rawState, updatedAt: updatedAt });',
+      '    }',
+      "    if (payload.action === 'backupJsonToDrive') {",
+      '      const backupFolderId = payload.backupFolderId || BACKUP_FOLDER_ID;',
+      '      const backupRes = writeBackupJsonToDrive_(backupFolderId, payload.rawState || {}, true);',
+      '      if (backupRes.error) return jsonOut({ status: "error", message: backupRes.error });',
+      '      return jsonOut({ status: "success", fileUrl: backupRes.fileUrl, snapshotUrl: backupRes.snapshotUrl });',
       '    }',
       "    if (payload.action === 'submitEmployeeProgress') {",
       '      const lock = LockService.getScriptLock();',
       '      lock.waitLock(20000);',
       '      try {',
       '        const ss = SpreadsheetApp.openById(payload.spreadsheetId || SHEET_ID);',
+      '        const photoFolderId = payload.photoFolderId || PHOTO_FOLDER_ID;',
+      '        const backupFolderId = payload.backupFolderId || BACKUP_FOLDER_ID;',
       '        const loaded = readJsonChunks_(ss);',
-      '        if (!loaded || !loaded.rawState) {',
-      '          return jsonOut({ status: "error", message: "Database_JSON di Spreadsheet masih kosong. Admin harus klik Sinkron ke Spreadsheet terlebih dahulu." });',
+      '        let rawState = (loaded && loaded.rawState) ? loaded.rawState : null;',
+      '        if (!rawState) {',
+      '          if (!payload.fallbackRawState) {',
+      '            return jsonOut({ status: "error", message: "Database_JSON di Spreadsheet masih kosong. Admin harus klik Sinkron ke Spreadsheet terlebih dahulu." });',
+      '          }',
+      '          rawState = payload.fallbackRawState;',
       '        }',
-      '        const rawState = loaded.rawState;',
-      '        const acts = rawState.activities || [];',
-      '        const targetAct = acts.find(function (a) { return a.id === payload.activityId; }) || acts[0];',
+      '        const acts = rawState.activities || (rawState.activities = []);',
+      '        let targetAct = acts.find(function (a) { return a.id === payload.activityId; });',
+      '        if (!targetAct && payload.fallbackActivity) {',
+      '          acts.unshift(payload.fallbackActivity);',
+      '          targetAct = payload.fallbackActivity;',
+      '        }',
+      '        if (!targetAct) targetAct = acts[0];',
       '        if (!targetAct) {',
       '          return jsonOut({ status: "error", message: "Kegiatan lembur tidak ditemukan di database." });',
       '        }',
@@ -5353,14 +5515,26 @@
       '        if (delIds.length > 0) {',
       '          targetAct.photos = targetAct.photos.filter(function (ph) { return delIds.indexOf(ph.id) === -1; });',
       '        }',
-      '        const existingIds = {};',
-      '        targetAct.photos.forEach(function (ph) { existingIds[ph.id] = true; });',
+      '        const existingMap = {};',
+      '        targetAct.photos.forEach(function (ph) { existingMap[ph.id] = ph; });',
       '        (payload.newPhotos || []).forEach(function (ph) {',
-      '          if (ph && ph.id && !existingIds[ph.id]) { targetAct.photos.push(ph); existingIds[ph.id] = true; }',
+      '          if (!ph || !ph.id) return;',
+      '          savePhotoDataUrlToDrive_(photoFolderId, ph, targetAct.nomor || "");',
+      '          if (!existingMap[ph.id]) {',
+      '            targetAct.photos.push(ph);',
+      '            existingMap[ph.id] = ph;',
+      '          } else if (ph.driveUrl && !existingMap[ph.id].driveUrl) {',
+      '            existingMap[ph.id].driveFileId = ph.driveFileId;',
+      '            existingMap[ph.id].driveUrl = ph.driveUrl;',
+      '            existingMap[ph.id].driveThumbUrl = ph.driveThumbUrl;',
+      '          }',
       '        });',
       '        targetAct.customLaporanHtml = null;',
       '        const updatedAt = writeJsonChunks_(ss, rawState);',
       '        writeMonitoringSheet_(ss, rawState);',
+      '        writePhotoSheet_(ss, rawState);',
+      '        writeConfigSheet_(ss, rawState);',
+      '        writeBackupJsonToDrive_(backupFolderId, rawState, false);',
       '        return jsonOut({ status: "success", rawState: rawState, updatedAt: updatedAt });',
       '      } finally {',
       '        lock.releaseLock();',
@@ -5412,7 +5586,10 @@
         integration: {
           spreadsheetId: DEFAULT_SPREADSHEET_ID,
           driveFolderId: DEFAULT_DRIVE_FOLDER_ID,
-          webAppUrl: '',
+          laporanFolderId: DEFAULT_LAPORAN_FOLDER_ID,
+          photoFolderId: DEFAULT_PHOTO_FOLDER_ID,
+          backupFolderId: DEFAULT_BACKUP_FOLDER_ID,
+          webAppUrl: DEFAULT_WEBAPP_URL,
           lastSync: ''
         },
         employees: JSON.parse(JSON.stringify(INITIAL_EMPLOYEES)),
@@ -5565,10 +5742,13 @@
     function normalizeState(parsed) {
       parsed.tariffs = normalizeTariffs(parsed.tariffs);
       const integ = parsed.integration || {};
-      const rawUrl = (integ.webAppUrl || '').trim();
+      const rawUrl = (integ.webAppUrl || DEFAULT_WEBAPP_URL || '').trim();
       parsed.integration = {
         spreadsheetId: extractGoogleIdFromInput(integ.spreadsheetId, 'sheet') || DEFAULT_SPREADSHEET_ID,
         driveFolderId: extractGoogleIdFromInput(integ.driveFolderId, 'folder') || DEFAULT_DRIVE_FOLDER_ID,
+        laporanFolderId: extractGoogleIdFromInput(integ.laporanFolderId, 'folder') || DEFAULT_LAPORAN_FOLDER_ID,
+        photoFolderId: extractGoogleIdFromInput(integ.photoFolderId, 'folder') || DEFAULT_PHOTO_FOLDER_ID,
+        backupFolderId: extractGoogleIdFromInput(integ.backupFolderId, 'folder') || DEFAULT_BACKUP_FOLDER_ID,
         webAppUrl: rawUrl === PLACEHOLDER_WEBAPP_URL ? '' : rawUrl,
         lastSync: rawUrl && rawUrl !== PLACEHOLDER_WEBAPP_URL ? (integ.lastSync || '') : ''
       };
@@ -5614,9 +5794,25 @@
       return createDefaultState();
     })();
 
-    function saveState() {
+    let autoPushTimer = null;
+    function scheduleAutoPushToCloud(delayMs = 2200) {
+      if (isEmployeePortalActive()) return;
+      if (typeof isWebAppConfigured !== 'function' || !isWebAppConfigured()) return;
+      if (autoPushTimer) clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => {
+        autoPushTimer = null;
+        if (typeof syncWithGoogleSheets === 'function' && isWebAppConfigured() && !isEmployeePortalActive()) {
+          syncWithGoogleSheets({ silent: true });
+        }
+      }, delayMs);
+    }
+
+    function saveState(options = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (!options.skipAutoSync) {
+          scheduleAutoPushToCloud();
+        }
       } catch (e) {
         console.warn('Gagal menyimpan state ke localStorage:', e);
       }
@@ -5832,7 +6028,7 @@
     // ==================== NAVIGATION & HEADER RENDERING ====================
     function switchTab(tabKey) {
       appState.activeTab = tabKey;
-      saveState();
+      saveState({ skipAutoSync: true });
 
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.add('hidden');
@@ -6394,7 +6590,7 @@
         targetAct.locked = false;
         unlockedNow = true;
       }
-      saveState();
+      saveState({ skipAutoSync: !unlockedNow });
       switchTab(targetTab);
       if (unlockedNow) {
         showToast('Mode Kelola Lembur aktif — kunci rangkaian dibuka untuk penyuntingan.', 'info');
@@ -7892,9 +8088,12 @@
       const input = document.getElementById('modalWebAppUrlInput');
       const sheetLink = document.getElementById('modalOpenSheetLink');
       const driveLink = document.getElementById('modalOpenDriveFolderLink');
+      const folderId = actionName === 'saveGoogleDoc' && docType === 'laporan'
+        ? (appState.integration.laporanFolderId || DEFAULT_LAPORAN_FOLDER_ID)
+        : (appState.integration.driveFolderId || DEFAULT_DRIVE_FOLDER_ID);
       if (input) input.value = appState.integration.webAppUrl || '';
-      if (sheetLink) sheetLink.href = `https://docs.google.com/spreadsheets/d/${appState.integration.spreadsheetId}/edit?usp=sharing`;
-      if (driveLink) driveLink.href = `https://drive.google.com/drive/folders/${appState.integration.driveFolderId}?usp=sharing`;
+      if (sheetLink) sheetLink.href = `https://docs.google.com/spreadsheets/d/${appState.integration.spreadsheetId}/edit?usp=drive_link`;
+      if (driveLink) driveLink.href = `https://drive.google.com/drive/folders/${folderId}?usp=drive_link`;
       if (quickBox) {
         if (actionName === 'saveGoogleDoc' || actionName === 'pullGoogleDoc') {
           quickBox.classList.remove('hidden');
@@ -7958,6 +8157,8 @@
         await saveAndOpenInGoogleDocs(action.docType);
       } else if (action && action.actionName === 'pullGoogleDoc') {
         await pullFromGoogleDocs(action.docType);
+      } else if (action && action.actionName === 'backupDrive') {
+        await backupJsonToGoogleDrive();
       }
     }
 
@@ -7997,14 +8198,18 @@
       const htmlContent = await buildWord2010DocumentHtml(act, docType);
       const existingDocId = extractGoogleIdFromInput(act[cfg.urlField], 'doc');
 
-      showToast(`Menyimpan ${cfg.titlePrefix} ke Folder Drive sebagai Google Docs...`, 'info');
+      const targetFolderId = docType === 'laporan'
+        ? (appState.integration.laporanFolderId || DEFAULT_LAPORAN_FOLDER_ID)
+        : (appState.integration.driveFolderId || DEFAULT_DRIVE_FOLDER_ID);
+      const folderLabel = docType === 'laporan' ? 'Folder Laporan Lembur' : 'Folder Nota Dinas';
+      showToast(`Menyimpan ${cfg.titlePrefix} ke ${folderLabel} (Google Drive)...`, 'info');
       try {
         const resp = await fetch(appState.integration.webAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'saveGoogleDoc',
-            folderId: appState.integration.driveFolderId,
+            folderId: targetFolderId,
             existingDocId,
             docTitle,
             filename,
@@ -8075,6 +8280,10 @@
       if (shareDisplay) {
         shareDisplay.value = getEmployeeInputShareUrl(act.id);
       }
+      const tab4PhotoLink = document.getElementById('tab4PhotoFolderLink');
+      if (tab4PhotoLink) {
+        tab4PhotoLink.href = `https://drive.google.com/drive/folders/${appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID}?usp=drive_link`;
+      }
       const tab4MonEl = document.getElementById('tab4MonitoringSummary');
       if (tab4MonEl) {
         tab4MonEl.innerHTML = `
@@ -8106,6 +8315,7 @@
                     <div class="relative group rounded-lg border border-slate-200 overflow-hidden bg-slate-100">
                       <img src="${ph.url}" alt="${ph.caption}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-20 object-cover" />
                       <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
+                      ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File Asli di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
                       <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
                         <i class="fa-solid fa-trash-can"></i>
                       </button>
@@ -8189,6 +8399,7 @@
               <div class="aspect-video bg-navy-900 overflow-hidden relative">
                 <img src="${ph.url}" alt="${ph.caption}" onerror="this.src='https://placehold.co/600x400/102a43/ffffff?text=Dokumentasi+Lembur+BPS'" class="w-full h-full object-cover" />
                 <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-bold">${ph.category || 'Foto Kegiatan'}</span>
+                ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Buka Foto di Google Drive" class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-600/90 hover:bg-emerald-700 text-white text-[10px] font-bold shadow"><i class="fa-brands fa-google-drive mr-1"></i>Drive</a>` : ''}
                 <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs flex items-center justify-center shadow cursor-pointer">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
@@ -8245,13 +8456,14 @@
 
       if (!Array.isArray(act.photos)) act.photos = [];
 
+      const addedPhotos = [];
       for (let i = 0; i < files.length; i++) {
-        const dataUrl = await compressImageFileToDataUrl(files[i]);
+        const dataUrl = await compressImageFileToDataUrl(files[i], 760, 0.72);
         if (!dataUrl) continue;
         const defaultCaption = part && part.output
           ? `${category}: ${part.output}`
           : `${category} pelaksanaan lembur oleh ${pegawaiName}`;
-        act.photos.push({
+        const phObj = {
           id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
           empId,
           url: dataUrl,
@@ -8259,14 +8471,22 @@
           category,
           caption: defaultCaption,
           timestamp
-        });
+        };
+        act.photos.push(phObj);
+        addedPhotos.push(phObj);
       }
 
       event.target.value = '';
       act.customLaporanHtml = null;
-      saveState();
+      saveState({ skipAutoSync: true });
       renderKegiatanAndFoto();
-      showToast(`Berhasil menambahkan ${files.length} ${category.toLowerCase()} untuk ${pegawaiName}!`, 'success');
+      renderDashboard();
+      if (isWebAppConfigured() && addedPhotos.length > 0) {
+        showToast(`Mengunggah ${addedPhotos.length} foto ${pegawaiName} ke Google Drive...`, 'info');
+        syncWithGoogleSheets({ silent: true });
+      } else {
+        showToast(`Berhasil menambahkan ${files.length} ${category.toLowerCase()} untuk ${pegawaiName}!`, 'success');
+      }
     }
 
     function autoFillOutputsTemplate() {
@@ -8303,7 +8523,7 @@
 
       if (!Array.isArray(act.photos)) act.photos = [];
       for (let i = 0; i < files.length; i++) {
-        const dataUrl = await compressImageFileToDataUrl(files[i]);
+        const dataUrl = await compressImageFileToDataUrl(files[i], 760, 0.72);
         if (!dataUrl) continue;
         act.photos.push({
           id: 'photo-' + Date.now() + '-' + i,
@@ -8319,9 +8539,15 @@
       fileInput.value = '';
       document.getElementById('photoCaptionInput').value = '';
       act.customLaporanHtml = null;
-      saveState();
+      saveState({ skipAutoSync: true });
       renderKegiatanAndFoto();
-      showToast(`${files.length} file dokumentasi berhasil ditambahkan ke galeri & laporan akhir.`, 'success');
+      renderDashboard();
+      if (isWebAppConfigured()) {
+        showToast(`${files.length} file dokumentasi ditambahkan & diunggah otomatis ke Folder Foto Google Drive...`, 'info');
+        syncWithGoogleSheets({ silent: true });
+      } else {
+        showToast(`${files.length} file dokumentasi berhasil ditambahkan ke galeri & laporan akhir.`, 'success');
+      }
     }
 
     function deleteActivityPhoto(photoId) {
@@ -8506,7 +8732,7 @@
       if (!act) return;
       const folderLink = document.getElementById('openDriveFolderLinkLaporan');
       if (folderLink) {
-        folderLink.href = `https://drive.google.com/drive/folders/${appState.integration.driveFolderId}?usp=sharing`;
+        folderLink.href = `https://drive.google.com/drive/folders/${appState.integration.laporanFolderId || DEFAULT_LAPORAN_FOLDER_ID}?usp=drive_link`;
       }
       const monEl = document.getElementById('laporanMonitoringPanel');
       if (monEl) {
@@ -8598,20 +8824,40 @@
         .join('');
 
       document.getElementById('setSheetId').value = appState.integration.spreadsheetId;
+      if (document.getElementById('setPhotoFolderId')) document.getElementById('setPhotoFolderId').value = appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID;
       document.getElementById('setDriveFolderId').value = appState.integration.driveFolderId;
+      if (document.getElementById('setLaporanFolderId')) document.getElementById('setLaporanFolderId').value = appState.integration.laporanFolderId || DEFAULT_LAPORAN_FOLDER_ID;
+      if (document.getElementById('setBackupFolderId')) document.getElementById('setBackupFolderId').value = appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID;
       document.getElementById('setWebAppUrl').value = appState.integration.webAppUrl;
       document.getElementById('appsScriptCodeArea').value = APPS_SCRIPT_TEMPLATE;
 
-      const sheetHref = `https://docs.google.com/spreadsheets/d/${appState.integration.spreadsheetId}/edit?usp=sharing`;
-      const driveHref = `https://drive.google.com/drive/folders/${appState.integration.driveFolderId}?usp=sharing`;
+      const sheetHref = `https://docs.google.com/spreadsheets/d/${appState.integration.spreadsheetId}/edit?usp=drive_link`;
+      const driveHref = `https://drive.google.com/drive/folders/${appState.integration.driveFolderId}?usp=drive_link`;
+      const photoHref = `https://drive.google.com/drive/folders/${appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID}?usp=drive_link`;
+      const laporanHref = `https://drive.google.com/drive/folders/${appState.integration.laporanFolderId || DEFAULT_LAPORAN_FOLDER_ID}?usp=drive_link`;
+      const backupHref = `https://drive.google.com/drive/folders/${appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID}?usp=drive_link`;
       const sSheet = document.getElementById('settingsSheetLink');
       const sDrive = document.getElementById('settingsDriveLink');
+      const sPhoto = document.getElementById('settingsPhotoFolderLink');
+      const sLap = document.getElementById('settingsLaporanFolderLink');
+      const sBack = document.getElementById('settingsBackupFolderLink');
       const dSheet = document.getElementById('dashboardSheetLink');
       const dDrive = document.getElementById('dashboardDriveLink');
+      const dPhoto = document.getElementById('dashboardPhotoLink');
+      const dLap = document.getElementById('dashboardLaporanLink');
+      const dBack = document.getElementById('dashboardBackupLink');
+      const pPhoto = document.getElementById('portalPhotoFolderLink');
       if (sSheet) sSheet.href = sheetHref;
       if (sDrive) sDrive.href = driveHref;
+      if (sPhoto) sPhoto.href = photoHref;
+      if (sLap) sLap.href = laporanHref;
+      if (sBack) sBack.href = backupHref;
       if (dSheet) dSheet.href = sheetHref;
       if (dDrive) dDrive.href = driveHref;
+      if (dPhoto) dPhoto.href = photoHref;
+      if (dLap) dLap.href = laporanHref;
+      if (dBack) dBack.href = backupHref;
+      if (pPhoto) pPhoto.href = photoHref;
 
       const banner = document.getElementById('integrationStatusBanner');
       if (banner) {
@@ -8764,6 +9010,14 @@
         val = extractGoogleIdFromInput(val, 'sheet') || DEFAULT_SPREADSHEET_ID;
       } else if (field === 'driveFolderId') {
         val = extractGoogleIdFromInput(val, 'folder') || DEFAULT_DRIVE_FOLDER_ID;
+      } else if (field === 'laporanFolderId') {
+        val = extractGoogleIdFromInput(val, 'folder') || DEFAULT_LAPORAN_FOLDER_ID;
+      } else if (field === 'photoFolderId') {
+        val = extractGoogleIdFromInput(val, 'folder') || DEFAULT_PHOTO_FOLDER_ID;
+      } else if (field === 'backupFolderId') {
+        val = extractGoogleIdFromInput(val, 'folder') || DEFAULT_BACKUP_FOLDER_ID;
+      } else if (field === 'webAppUrl') {
+        val = val || DEFAULT_WEBAPP_URL;
       }
       appState.integration[field] = val;
       saveState();
@@ -8890,6 +9144,8 @@
           body: JSON.stringify({
             action: 'syncDatabase',
             spreadsheetId: appState.integration.spreadsheetId,
+            photoFolderId: appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID,
+            backupFolderId: appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID,
             rawState: appState,
             employees: appState.employees,
             activities: activitiesSummary,
@@ -8898,12 +9154,15 @@
         });
         const data = await resp.json();
         if (data && data.status === 'success') {
+          if (data.rawState) {
+            appState = normalizeState(data.rawState);
+          }
           appState.integration.lastSync = new Date().toLocaleString('id-ID', { hour12: false });
-          saveState();
+          saveState({ skipAutoSync: true });
           updateIntegrationStatusBadge();
-          renderMasterSettings();
+          renderAllViews();
           if (!silent) {
-            showToast(`Sinkronisasi ke Spreadsheet SIM Lembur (${costRows.length} baris biaya) berhasil!`, 'success');
+            showToast(`Sinkronisasi Spreadsheet, Foto Drive & Backup JSON (${costRows.length} baris biaya) berhasil!`, 'success');
           }
         } else {
           throw new Error((data && data.message) || 'Sinkronisasi gagal');
@@ -8916,17 +9175,56 @@
       }
     }
 
+    async function discoverWebAppFromSpreadsheetGviz() {
+      try {
+        const cfgUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(appState.integration.spreadsheetId)}/gviz/tq?tqx=out:json&sheet=Config_WebApp`;
+        const resp = await fetch(cfgUrl);
+        const text = await resp.text();
+        const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[1]);
+          const rows = parsed && parsed.table && parsed.table.rows;
+          if (rows && rows.length > 0 && rows[0].c) {
+            const c = rows[0].c;
+            const foundUrl = c[1] && c[1].v ? String(c[1].v).trim() : '';
+            if (foundUrl && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(foundUrl)) {
+              appState.integration.webAppUrl = foundUrl;
+              if (c[3] && c[3].v) appState.integration.driveFolderId = String(c[3].v).trim();
+              if (c[4] && c[4].v) appState.integration.laporanFolderId = String(c[4].v).trim();
+              if (c[5] && c[5].v) appState.integration.photoFolderId = String(c[5].v).trim();
+              if (c[6] && c[6].v) appState.integration.backupFolderId = String(c[6].v).trim();
+              saveState({ skipAutoSync: true });
+              updateIntegrationStatusBadge();
+              return foundUrl;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Auto-discovery Config_WebApp gviz skipped:', e);
+      }
+      return '';
+    }
+
     async function loadFromGoogleSheets(options = {}) {
       const silent = Boolean(options && options.silent);
       if (!silent) showToast('Memuat database dari Google Spreadsheet SIM Lembur...', 'info');
+
+      if (!isWebAppConfigured()) {
+        await discoverWebAppFromSpreadsheetGviz();
+      }
+
       // 1. Try Apps Script Web App if configured
       if (isWebAppConfigured()) {
         try {
           const resp = await fetch(`${appState.integration.webAppUrl}?action=loadDatabase&spreadsheetId=${encodeURIComponent(appState.integration.spreadsheetId)}`);
           const data = await resp.json();
           if (data && data.status === 'success' && data.rawState) {
+            const activeAct = appState.activeActivityId;
             appState = normalizeState(data.rawState);
-            saveState();
+            if (activeAct && appState.activities.some(a => a.id === activeAct)) {
+              appState.activeActivityId = activeAct;
+            }
+            saveState({ skipAutoSync: true });
             renderAllViews();
             if (isEmployeePortalActive()) renderEmployeePortal();
             if (!silent) showToast('Database berhasil dimuat dari Spreadsheet SIM Lembur!', 'success');
@@ -8954,8 +9252,12 @@
             const joined = rows.map(r => (r.c && r.c[1] && r.c[1].v) ? String(r.c[1].v) : '').join('');
             if (joined) {
               const rawState = JSON.parse(joined);
+              const activeAct = appState.activeActivityId;
               appState = normalizeState(rawState);
-              saveState();
+              if (activeAct && appState.activities.some(a => a.id === activeAct)) {
+                appState.activeActivityId = activeAct;
+              }
+              saveState({ skipAutoSync: true });
               renderAllViews();
               if (isEmployeePortalActive()) renderEmployeePortal();
               if (!silent) showToast('Database berhasil dimuat dari tab Database_JSON Spreadsheet!', 'success');
@@ -8975,6 +9277,35 @@
         }
       }
       return false;
+    }
+
+    async function backupJsonToGoogleDrive() {
+      if (!isWebAppConfigured()) {
+        openGoogleSetupModal('backupDrive');
+        return;
+      }
+      showToast('Menyimpan Backup JSON ke Folder Google Drive...', 'info');
+      try {
+        const resp = await fetch(appState.integration.webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'backupJsonToDrive',
+            backupFolderId: appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID,
+            rawState: appState
+          })
+        });
+        const data = await resp.json();
+        if (data && data.status === 'success') {
+          showToast('Backup JSON berhasil disimpan ke Folder Backup Google Drive!', 'success');
+        } else if (data && data.status === 'ok') {
+          throw new Error('Kode Apps Script (Code.gs) belum diperbarui & di-deploy New Version.');
+        } else {
+          throw new Error((data && data.message) || 'Gagal menyimpan Backup JSON ke Drive');
+        }
+      } catch (err) {
+        showToast(`Gagal backup ke Drive: ${err.message}`, 'error');
+      }
     }
 
     function exportBackupJSON() {
@@ -9028,6 +9359,9 @@
       if (appState.integration && appState.integration.spreadsheetId) {
         params.set('sheet', appState.integration.spreadsheetId);
       }
+      if (appState.integration && appState.integration.photoFolderId) {
+        params.set('photo', appState.integration.photoFolderId);
+      }
       if (isWebAppConfigured()) {
         params.set('webapp', appState.integration.webAppUrl);
       }
@@ -9068,7 +9402,7 @@
     function enterEmployeePortalMode(actId) {
       if (actId && appState.activities.some(a => a.id === actId)) {
         appState.activeActivityId = actId;
-        saveState();
+        saveState({ skipAutoSync: true });
       }
       ['headerRightControls', 'mainNavTabs', 'mobileSyncBadge', 'mainWorkspace'].forEach(id => {
         const el = document.getElementById(id);
@@ -9223,6 +9557,7 @@
                 <div class="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-100">
                   <img src="${ph.url}" alt="${ph.caption || 'Foto'}" onerror="this.src='https://placehold.co/400x260/102a43/ffffff?text=Bukti+Lembur'" class="w-full h-24 object-cover" />
                   <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-900/85 text-white text-[9px] font-semibold">${ph.category || 'Foto'}</span>
+                  ${ph.driveUrl ? `<a href="${ph.driveUrl}" target="_blank" rel="noopener noreferrer" title="Lihat File di Google Drive" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-700 text-white text-[9px] font-bold shadow"><i class="fa-brands fa-google-drive mr-0.5"></i>Drive</a>` : ''}
                   <button type="button" onclick="deleteActivityPhoto('${ph.id}')" title="Hapus Foto" class="absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center shadow cursor-pointer">
                     <i class="fa-solid fa-trash-can"></i>
                   </button>
@@ -9239,7 +9574,7 @@
       const loaded = await loadFromGoogleSheets(options);
       if (loaded && activeId && appState.activities.some(a => a.id === activeId)) {
         appState.activeActivityId = activeId;
-        saveState();
+        saveState({ skipAutoSync: true });
       }
       renderEmployeePortal();
     }
@@ -9283,7 +9618,7 @@
 
         if (!Array.isArray(act.photos)) act.photos = [];
         for (let i = 0; i < files.length; i++) {
-          const dataUrl = await compressImageFileToDataUrl(files[i]);
+          const dataUrl = await compressImageFileToDataUrl(files[i], 760, 0.72);
           if (!dataUrl) continue;
           const photoObj = {
             id: 'photo-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
@@ -9298,38 +9633,50 @@
           newPhotos.push(photoObj);
         }
 
+        const empPhotosForSync = act.photos.filter(ph => ph.empId === empId);
+
         act.customLaporanHtml = null;
         if (filesInput) filesInput.value = '';
         const capInput = document.getElementById('portalPhotoCaptionInput');
         if (capInput) capInput.value = '';
 
-        saveState();
+        saveState({ skipAutoSync: true });
         renderAllViews();
         renderEmployeePortal(empId);
 
+        if (!isWebAppConfigured()) {
+          await discoverWebAppFromSpreadsheetGviz();
+        }
+
         if (isWebAppConfigured()) {
-          showToast('Menyimpan ke Google Sheets & Monitoring Pegawai...', 'info');
+          showToast('Menyimpan ke Folder Foto Drive, Google Sheets & Monitoring...', 'info');
           const resp = await fetch(appState.integration.webAppUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'submitEmployeeProgress',
               spreadsheetId: appState.integration.spreadsheetId,
+              photoFolderId: appState.integration.photoFolderId || DEFAULT_PHOTO_FOLDER_ID,
+              backupFolderId: appState.integration.backupFolderId || DEFAULT_BACKUP_FOLDER_ID,
               activityId: act.id,
               empId,
               output: part.output,
               status: part.status,
-              newPhotos
+              newPhotos: empPhotosForSync,
+              fallbackActivity: act,
+              fallbackRawState: appState
             })
           });
           const data = await resp.json();
           if (data && data.status === 'success' && data.rawState) {
             appState = normalizeState(data.rawState);
             appState.activeActivityId = act.id;
-            saveState();
+            saveState({ skipAutoSync: true });
             renderAllViews();
             renderEmployeePortal(empId);
-            showToast(`Laporan & dokumentasi ${pegawaiName} berhasil disimpan ke Spreadsheet!`, 'success');
+            showToast(`Laporan & foto ${pegawaiName} tersimpan ke Folder Foto Drive & Spreadsheet!`, 'success');
+          } else if (data && data.status === 'ok') {
+            throw new Error('Kode Apps Script (Code.gs) masih versi lama & belum di-deploy New Version.');
           } else {
             throw new Error((data && data.message) || 'Gagal simpan cloud');
           }
@@ -9417,6 +9764,7 @@
       deleteEmployeeRecord,
       updateIntegrationField,
       copyAppsScriptCode,
+      backupJsonToGoogleDrive,
       saveAndLockActivitySuite,
       getEmployeeInputShareUrl,
       copyEmployeeInputLink,
@@ -9428,6 +9776,19 @@
       submitEmployeePortalForm,
       refreshPortalFromSheets
     });
+
+    let lastCloudPullMs = 0;
+    async function autoPullLatestFromCloud() {
+      const now = Date.now();
+      if (now - lastCloudPullMs < 15000) return;
+      if (document.querySelector('[contenteditable="true"]')) return;
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.closest && activeEl.closest('#tab-pengajuan') && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName)) {
+        return;
+      }
+      lastCloudPullMs = now;
+      await loadFromGoogleSheets({ silent: true });
+    }
 
     function initApp() {
       try {
@@ -9443,11 +9804,15 @@
         const params = new URLSearchParams(window.location.search);
         const mode = params.get('mode');
         const sheetParam = params.get('sheet');
+        const photoParam = params.get('photo');
         const webappParam = params.get('webapp');
         const actParam = params.get('act');
 
         if (sheetParam) {
           appState.integration.spreadsheetId = extractGoogleIdFromInput(sheetParam, 'sheet') || appState.integration.spreadsheetId;
+        }
+        if (photoParam) {
+          appState.integration.photoFolderId = extractGoogleIdFromInput(photoParam, 'folder') || appState.integration.photoFolderId;
         }
         if (webappParam) {
           appState.integration.webAppUrl = webappParam.trim();
@@ -9455,19 +9820,23 @@
         if (actParam && appState.activities.some(a => a.id === actParam)) {
           appState.activeActivityId = actParam;
         }
-        if (sheetParam || webappParam || actParam) {
-          saveState();
+        if (sheetParam || photoParam || webappParam || actParam) {
+          saveState({ skipAutoSync: true });
         }
+
+        window.addEventListener('focus', autoPullLatestFromCloud);
+        setInterval(() => {
+          if (!document.hidden) autoPullLatestFromCloud();
+        }, 45000);
 
         if (mode === 'input-pegawai') {
           enterEmployeePortalMode(actParam);
-          if (isWebAppConfigured() || appState.integration.spreadsheetId) {
-            refreshPortalFromSheets({ silent: true });
-          }
+          refreshPortalFromSheets({ silent: true });
           return;
         }
 
         switchTab(appState.activeTab || 'dashboard');
+        autoPullLatestFromCloud();
       } catch (err) {
         console.error('Error inisialisasi SIM-LEMBUR:', err);
       }
