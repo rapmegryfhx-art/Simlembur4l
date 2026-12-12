@@ -149,10 +149,15 @@
           </div>
 
           <!-- Mobile Sync Badge -->
-          <button type="button" onclick="syncWithGoogleSheets()" id="mobileSyncBadge" title="Status Koneksi Google Sheets" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/25 transition">
+          <button type="button" onclick="syncWithGoogleSheets()" id="mobileSyncBadge" title="Status Koneksi Google Sheets" class="hidden lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/25 transition">
             <span id="mobileSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="mobileSyncText">Sheets: Perlu Web App</span>
           </button>
+          <!-- Admin Login Header Badge -->
+          <span id="adminLoginHeaderBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+            <i class="fa-solid fa-lock"></i>
+            <span>Login Administrator</span>
+          </span>
           <!-- Employee Portal Mode Badge (hidden in Admin mode) -->
           <span id="employeePortalHeaderBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40">
             <i class="fa-solid fa-user-check"></i>
@@ -160,8 +165,8 @@
           </span>
         </div>
 
-        <!-- Right Controls: Sync Status, Active Activity Selector, + Baru -->
-        <div id="headerRightControls" class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Right Controls: Sync Status, Active Activity Selector, + Baru, Logout -->
+        <div id="headerRightControls" class="hidden flex flex-wrap items-center gap-2 sm:gap-3">
           <!-- Desktop Google Sheets Status Badge -->
           <button type="button" onclick="syncWithGoogleSheets()" id="headerSyncBadge" class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/25 transition cursor-pointer">
             <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -181,11 +186,17 @@
             <i class="fa-solid fa-plus"></i>
             <span>Baru</span>
           </button>
+
+          <!-- Admin Logout Button -->
+          <button type="button" id="adminLogoutBtn" onclick="logoutAdmin()" title="Keluar dari Sesi Admin" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Keluar</span>
+          </button>
         </div>
       </div>
 
       <!-- Navigation Tabs (6 Tabs) -->
-      <nav id="mainNavTabs" aria-label="Navigasi Utama" class="flex items-center gap-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
+      <nav id="mainNavTabs" aria-label="Navigasi Utama" class="hidden flex items-center gap-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
         <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-navy-200 hover:text-white hover:bg-white/10">
           <i class="fa-solid fa-chart-pie"></i>
           <span>Dashboard</span>
@@ -215,7 +226,7 @@
   </header>
 
   <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
-  <main id="mainWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+  <main id="mainWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-6 hidden">
@@ -4939,6 +4950,55 @@
     </section>
   </main>
 
+  <!-- ==================== ADMIN LOGIN SCREEN ==================== -->
+  <section id="adminLoginSection" class="flex-1 flex items-center justify-center px-3 sm:px-6 py-8">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-navy-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 px-6 py-5 text-white">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[10px] font-bold mb-2">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Akses Khusus Administrator</span>
+        </div>
+        <h2 class="text-lg font-extrabold tracking-tight">Login Aplikasi Admin SIM-LEMBUR</h2>
+        <p class="text-xs text-navy-200 mt-1">BPS Kabupaten Empat Lawang — Satker 16110</p>
+      </div>
+
+      <form onsubmit="handleAdminLoginSubmit(event)" class="p-6 space-y-4">
+        <div id="loginErrorMsg" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700 flex items-center gap-2">
+          <i class="fa-solid fa-circle-xmark shrink-0"></i>
+          <span>Username atau password salah. Akses ditolak.</span>
+        </div>
+
+        <div>
+          <label for="loginUsernameInput" class="block text-xs font-bold text-navy-900 mb-1">Username Admin</label>
+          <input type="text" id="loginUsernameInput" autocomplete="username" required placeholder="Masukkan username admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-semibold text-navy-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white" />
+        </div>
+
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-bold text-navy-900 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="loginPasswordInput" autocomplete="current-password" required placeholder="Masukkan password admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-xs font-semibold text-navy-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white" />
+            <button type="button" onclick="toggleLoginPasswordVisibility()" title="Tampilkan / Sembunyikan Password" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center text-xs cursor-pointer">
+              <i id="loginPwdToggleIcon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Masuk ke Aplikasi Admin</span>
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-center space-y-2">
+          <p class="text-[11px] text-slate-500">Pegawai yang akan mengisi presensi, hasil kerja &amp; unggah foto cukup menggunakan Portal Pegawai:</p>
+          <button type="button" onclick="enterEmployeePortalMode()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-50 hover:bg-blue-50 text-sky-700 border border-sky-200 text-xs font-bold transition cursor-pointer">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Masuk ke Portal Pegawai (Tanpa Login Admin)</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <!-- ==================== STANDALONE EMPLOYEE INPUT & MONITORING PORTAL ==================== -->
   <section id="employeePortalSection" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
     <!-- Top Activity Summary Card -->
@@ -6756,8 +6816,108 @@
       pendingConfirmCallback = null;
     }
 
-    // ==================== NAVIGATION & HEADER RENDERING ====================
+    // ==================== NAVIGATION, ADMIN AUTH & HEADER RENDERING ====================
+    const ADMIN_AUTH_STORAGE_KEY = 'sim_lembur_admin_auth_v1';
+    const ADMIN_CREDENTIAL_USER = 'admin1611';
+    const ADMIN_CREDENTIAL_PASS = 'admin1611';
+
+    function isAdminAuthenticated() {
+      try {
+        return sessionStorage.getItem(ADMIN_AUTH_STORAGE_KEY) === ADMIN_CREDENTIAL_USER;
+      } catch (e) {
+        return window.__simLemburAdminAuthed === true;
+      }
+    }
+
+    function showAdminLoginScreen() {
+      ['headerRightControls', 'mainNavTabs', 'mobileSyncBadge', 'mainWorkspace', 'employeePortalSection', 'employeePortalHeaderBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const loginBadge = document.getElementById('adminLoginHeaderBadge');
+      if (loginBadge) loginBadge.classList.remove('hidden');
+      const loginSec = document.getElementById('adminLoginSection');
+      if (loginSec) loginSec.classList.remove('hidden');
+      const errEl = document.getElementById('loginErrorMsg');
+      if (errEl) errEl.classList.add('hidden');
+      const passEl = document.getElementById('loginPasswordInput');
+      if (passEl) passEl.value = '';
+      const userEl = document.getElementById('loginUsernameInput');
+      if (userEl) setTimeout(() => userEl.focus(), 100);
+    }
+
+    function enterAdminWorkspace() {
+      if (!isAdminAuthenticated()) {
+        showAdminLoginScreen();
+        return;
+      }
+      const loginSec = document.getElementById('adminLoginSection');
+      if (loginSec) loginSec.classList.add('hidden');
+      const loginBadge = document.getElementById('adminLoginHeaderBadge');
+      if (loginBadge) loginBadge.classList.add('hidden');
+      const portalBadge = document.getElementById('employeePortalHeaderBadge');
+      if (portalBadge) portalBadge.classList.add('hidden');
+      const portalSec = document.getElementById('employeePortalSection');
+      if (portalSec) portalSec.classList.add('hidden');
+
+      ['headerRightControls', 'mainNavTabs', 'mobileSyncBadge', 'mainWorkspace'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      });
+      switchTab(appState.activeTab || 'dashboard');
+    }
+
+    function handleAdminLoginSubmit(event) {
+      if (event) event.preventDefault();
+      const user = (document.getElementById('loginUsernameInput').value || '').trim();
+      const pass = document.getElementById('loginPasswordInput').value || '';
+      const errEl = document.getElementById('loginErrorMsg');
+
+      if (user === ADMIN_CREDENTIAL_USER && pass === ADMIN_CREDENTIAL_PASS) {
+        window.__simLemburAdminAuthed = true;
+        try {
+          sessionStorage.setItem(ADMIN_AUTH_STORAGE_KEY, ADMIN_CREDENTIAL_USER);
+        } catch (e) {}
+        if (errEl) errEl.classList.add('hidden');
+        showToast('Login berhasil! Selamat datang Administrator SIM-LEMBUR.', 'success');
+        enterAdminWorkspace();
+        autoPullLatestFromCloud({ force: true });
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        showToast('Username atau password salah!', 'error');
+        const passEl = document.getElementById('loginPasswordInput');
+        if (passEl) {
+          passEl.value = '';
+          passEl.focus();
+        }
+      }
+    }
+
+    function toggleLoginPasswordVisibility() {
+      const passEl = document.getElementById('loginPasswordInput');
+      const iconEl = document.getElementById('loginPwdToggleIcon');
+      if (!passEl) return;
+      const isPwd = passEl.type === 'password';
+      passEl.type = isPwd ? 'text' : 'password';
+      if (iconEl) {
+        iconEl.className = isPwd ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+      }
+    }
+
+    function logoutAdmin() {
+      window.__simLemburAdminAuthed = false;
+      try {
+        sessionStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+      } catch (e) {}
+      showAdminLoginScreen();
+      showToast('Anda telah keluar dari sesi Administrator.', 'info');
+    }
+
     function switchTab(tabKey) {
+      if (!isAdminAuthenticated()) {
+        showAdminLoginScreen();
+        return;
+      }
       appState.activeTab = tabKey;
       saveState({ skipAutoSync: true });
 
@@ -10002,6 +10162,9 @@
         if (mobileDot) mobileDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         if (mobileText) mobileText.textContent = 'Sheets: Perlu Web App';
       }
+      if (mobileBadge && (!isAdminAuthenticated() || isEmployeePortalActive())) {
+        mobileBadge.classList.add('hidden');
+      }
     }
 
     function copyAppsScriptCode() {
@@ -10390,7 +10553,7 @@
         appState.activeActivityId = actId;
         saveState({ skipAutoSync: true });
       }
-      ['headerRightControls', 'mainNavTabs', 'mobileSyncBadge', 'mainWorkspace'].forEach(id => {
+      ['headerRightControls', 'mainNavTabs', 'mobileSyncBadge', 'mainWorkspace', 'adminLoginSection', 'adminLoginHeaderBadge'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -10407,20 +10570,16 @@
           window.history.replaceState({}, document.title, window.location.pathname);
         }
       } catch (e) {}
-      const headerCtrl = document.getElementById('headerRightControls');
-      if (headerCtrl) headerCtrl.classList.remove('hidden');
-      const navTabs = document.getElementById('mainNavTabs');
-      if (navTabs) navTabs.classList.remove('hidden');
-      const mobSync = document.getElementById('mobileSyncBadge');
-      if (mobSync) mobSync.classList.remove('hidden');
-      const mainWs = document.getElementById('mainWorkspace');
-      if (mainWs) mainWs.classList.remove('hidden');
-
       const badge = document.getElementById('employeePortalHeaderBadge');
       if (badge) badge.classList.add('hidden');
       const portal = document.getElementById('employeePortalSection');
       if (portal) portal.classList.add('hidden');
-      switchTab('dashboard');
+
+      if (!isAdminAuthenticated()) {
+        showAdminLoginScreen();
+        return;
+      }
+      enterAdminWorkspace();
     }
 
     function renderEmployeePortal(preserveEmpId) {
@@ -10793,7 +10952,12 @@
       submitEmployeePortalForm,
       refreshPortalFromSheets,
       updateParticipantDailyLog,
-      refreshLaporanData
+      refreshLaporanData,
+      handleAdminLoginSubmit,
+      toggleLoginPasswordVisibility,
+      logoutAdmin,
+      showAdminLoginScreen,
+      enterAdminWorkspace
     });
 
     let lastCloudPullMs = 0;
@@ -10855,7 +11019,13 @@
           return;
         }
 
-        switchTab(appState.activeTab || 'dashboard');
+        if (!isAdminAuthenticated()) {
+          showAdminLoginScreen();
+          autoPullLatestFromCloud();
+          return;
+        }
+
+        enterAdminWorkspace();
         autoPullLatestFromCloud();
       } catch (err) {
         console.error('Error inisialisasi SIM-LEMBUR:', err);
